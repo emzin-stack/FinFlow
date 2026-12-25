@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Dashboard Quản lý Tài chính</title>
+  <meta name="description" content="Bảng điều khiển quản lý tài chính cá nhân, phân tích nguồn thu và dự báo dòng tiền FinFlow." />
+  <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
+
+  <!-- Google Font: Inter (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="dash-body">
+  <div class="dash-backdrop" id="dashBackdrop"></div>
+
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar" id="dashSidebar" aria-label="Menu ứng dụng FinFlow">
+      <div class="dash-sidebar-brand">
+        <a href="home.html" class="brand-logo" title="Về Trang chủ cá nhân FinFlow">
+          <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+        </a>
+        <button type="button" class="modal-close" id="closeSidebarBtn" style="display:none;" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <div class="dash-nav-group-label">Quản lý cơ bản (Free)</div>
+      <nav class="dash-nav">
+        <button type="button" class="dash-nav-btn is-active" data-tab="overview">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Tổng quan</span>
+          </span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-tab="transactions">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10l5-5 5 5M17 14l-5 5-5-5"/></svg>
+            <span>Giao dịch thu/chi</span>
+          </span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-tab="wallets">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M16 12h4"/></svg>
+            <span>Ví &amp; Nguồn thu</span>
+          </span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-tab="budgets">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span>Ngân sách &amp; Mục tiêu</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="dash-nav-group-label" style="margin-top:0.85rem;">Phân tích &amp; Dự báo (Partner)</div>
+      <nav class="dash-nav">
+        <button type="button" class="dash-nav-btn" data-tab="forecast">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+            <span>Dự báo &amp; What-if</span>
+          </span>
+          <span class="dash-nav-tag" id="tagForecast">★ Partner</span>
+        </button>
+
+        <button type="button" class="dash-nav-btn" data-tab="freelancer">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <span>Freelancer Studio</span>
+          </span>
+          <span class="dash-nav-tag" id="tagFreelancer">★ Partner</span>
+        </button>
+      </nav>
+
+      <div class="dash-sidebar-footer">
+        <div class="dash-plan-box" id="sidebarPlanBox">
+          <!-- Filled by JS -->
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+          <a href="home.html" class="btn btn-outline btn-sm" style="flex:1; padding:0.55rem 0.5rem; font-size:0.78rem;">Trang chủ</a>
+          <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" style="flex:1; padding:0.55rem 0.5rem; font-size:0.78rem; border-color:rgba(248,113,113,0.4); color:#FCA5A5;">Đăng xuất</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dash-main">
+      <header class="dash-topbar">
+        <div style="display:flex; align-items:center; gap:0.85rem;">
+          <button type="button" class="dash-mobile-btn" id="openSidebarBtn" aria-label="Mở menu điều hướng">☰</button>
+          <div class="dash-topbar-title">
+            <h1 id="dashGreeting">Xin chào</h1>
+            <p id="dashSubtitle">Tổng quan tài chính tháng 12/2026</p>
+          </div>
+        </div>
+
+        <div class="dash-topbar-actions">
+          <span id="topPlanBadge" class="plan-chip plan-chip--free">FREE</span>
+          <button type="button" class="btn btn-primary btn-sm" id="openAddTxModalBtn">+ Thêm giao dịch</button>
+          <a href="upgrade.html" class="btn btn-outline btn-sm" id="topUpgradeBtn">Nâng cấp Partner</a>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <div id="dashViewContainer"></div>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Transaction -->
+  <div class="modal-backdrop" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="txModalTitle" style="font-size:1.15rem; font-weight:700;">Thêm giao dịch mới</h2>
+        <button type="button" class="modal-close" data-close-modal="txModal" aria-label="Đóng">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txEditId" value="" />
+        <div class="form-group">
+          <label class="form-label" for="txType">Loại giao dịch</label>
+          <select id="txType" class="form-input-dark">
+            <option value="expense">Chi tiêu (-)</option>
+            <option value="income">Thu nhập (+)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txTitle">Mô tả giao dịch</label>
+          <input type="text" id="txTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án..." required />
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="txAmount">Số tiền (VNĐ)</label>
+            <input type="number" id="txAmount" class="form-input-dark" min="1000" step="1000" placeholder="500000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txDate">Ngày giao dịch</label>
+            <input type="date" id="txDate" class="form-input-dark" required />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="txCategory">Danh mục / Nguồn thu</label>
+            <select id="txCategory" class="form-input-dark"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txWallet">Ví / Tài khoản</label>
+            <select id="txWallet" class="form-input-dark"></select>
+          </div>
+        </div>
+
+        <div class="custom-cat-box" id="txCustomCategoryWrap">
+          <label class="form-label" for="txCustomCategoryInput" style="font-size:0.83rem; color:#7DD3FC;">Tự đặt tên danh mục mới</label>
+          <input type="text" id="txCustomCategoryInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe..." maxlength="40" />
+          <p class="custom-cat-error" id="txCustomCategoryError"></p>
+        </div>
+
+        <div id="txCustomCategoryChipsWrap" style="display:none; margin-bottom:1rem;">
+          <span class="text-muted" style="font-size:0.75rem;">Danh mục bạn đã tự tạo (nhấn để chọn hoặc × để xóa):</span>
+          <div class="custom-cat-chips" id="txCustomCategoryChips"></div>
+        </div>
+
+        <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
+          <input type="checkbox" id="txRecurring" style="width:16px; height:16px; accent-color:#38BDF8;" />
+          <label for="txRecurring" style="font-size:0.86rem; color:#CBD5E1; cursor:pointer;">Đánh dấu là giao dịch định kỳ hằng tháng</label>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="txModal">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm">Lưu giao dịch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Invoice Preview & Print -->
+  <div class="modal-backdrop" id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+    <div class="modal-box" style="max-width:580px;">
+      <div class="modal-head">
+        <h2 id="invoiceModalTitle" style="font-size:1.15rem; font-weight:700;">Chi tiết hóa đơn (Invoice)</h2>
+        <button type="button" class="modal-close" data-close-modal="invoiceModal" aria-label="Đóng">✕</button>
+      </div>
+      <div id="invoicePreviewBody"></div>
+      <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="invoiceModal">Đóng</button>
+        <button type="button" class="btn btn-primary btn-sm" id="printInvoiceBtn">In / Lưu PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="dashToast" role="status" aria-live="polite"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

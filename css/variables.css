@@ -1,0 +1,63 @@
+:root {
+  /* Màu sắc thương hiệu FinFlow */
+  --bg-dark: #070B1A;
+  --bg-indigo: #161B4A;
+  --bg-teal: #1A6B78;
+  --primary-blue: #2563EB;
+  --accent-cyan: #38BDF8;
+  --accent-violet: #6366F1;
+  --text-white: #FFFFFF;
+  --text-muted: #94A3B8;
+
+  /* Màu mở rộng đồng bộ Moodboard & Screens */
+  --bg-surface: rgba(13, 20, 46, 0.72);
+  --bg-surface-strong: rgba(10, 16, 38, 0.88);
+  --bg-card-glass: rgba(18, 27, 62, 0.52);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-glow: rgba(99, 102, 241, 0.42);
+  --border-cyan: rgba(56, 189, 248, 0.35);
+
+  /* Trạng thái dữ liệu tài chính */
+  --status-success: #22C55E;
+  --status-warning: #F59E0B;
+  --status-danger: #EF4444;
+  --status-mint: #5EEAD4;
+
+  /* Gradients tham chiếu từ Button reference & Lineartext reference */
+  --gradient-cta: linear-gradient(90deg, #6366F1 0%, #4F8BF5 50%, #5CE1D4 100%);
+  --gradient-cta-hover: linear-gradient(90deg, #7477F6 0%, #5B96FA 50%, #72EDE0 100%);
+  --gradient-text: linear-gradient(90deg, #6D28D9 0%, #4F6AF5 48%, #38BDF8 100%);
+  --gradient-text-soft: linear-gradient(90deg, #818CF8 0%, #38BDF8 60%, #5EEAD4 100%);
+  --gradient-card-border: linear-gradient(145deg, rgba(99, 102, 241, 0.45), rgba(56, 189, 248, 0.25), rgba(26, 107, 120, 0.35));
+
+  /* Font chữ */
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Khoảng cách (Spacing) dùng chung */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4.5rem;
+  --space-section: 5.5rem;
+
+  /* Bo góc */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Đổ bóng & Glow dịu mắt, tối ưu hiệu năng */
+  --shadow-cta: 0 8px 26px rgba(56, 189, 248, 0.34), 0 3px 12px rgba(99, 102, 241, 0.28);
+  --shadow-card: 0 18px 44px rgba(2, 6, 23, 0.56), 0 0 28px rgba(56, 189, 248, 0.08);
+  --shadow-glow-blue: 0 0 34px rgba(37, 99, 235, 0.24);
+
+  /* Độ rộng container & layout chuẩn hóa */
+  --container-max: 1240px;
+  --header-height: 76px;
+  --transition-fast: 0.2s ease;
+  --transition-base: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}

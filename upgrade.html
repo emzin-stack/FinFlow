@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Nâng cấp gói FinFlow Partner &amp; Thanh toán QR</title>
+  <meta name="description" content="Quy trình nâng cấp FinFlow Partner 4 bước có quét mã QR, sao chép nhanh, đếm ngược và so sánh chi tiết gói Free & Partner." />
+  <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
+
+  <!-- Google Font: Inter (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Navbar -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="index.html" class="brand-logo" aria-label="FinFlow Trang chủ">
+          <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="nav-wrap" id="navWrap" aria-label="Điều hướng chính">
+          <ul class="nav-links">
+            <li><a href="index.html" class="nav-link">Trang chủ</a></li>
+            <li><a href="about.html" class="nav-link">Về chúng tôi</a></li>
+            <li><a href="contact.html" class="nav-link">Hỗ trợ &amp; Liên hệ</a></li>
+          </ul>
+          <div class="header-auth-area" id="headerAuthArea">
+            <a href="login.html" class="btn btn-primary btn-sm">Đăng nhập</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="subpage-hero">
+        <img src="assets/icons/Logo1.png" alt="" class="subpage-hero-watermark" aria-hidden="true" />
+        <div class="container">
+          <div class="subpage-hero-inner">
+            <h1 class="subpage-hero-title">
+              Nâng cấp <span class="gradient-text-soft">FinFlow Partner</span>
+            </h1>
+            <p class="subpage-hero-desc">
+              Chuyển từ ghi chép thu chi cơ bản (<strong>Free — Track your money</strong>) sang trợ lý phân tích và dự báo dòng tiền chuyên sâu (<strong>Partner — Understand your money. Predict your future</strong>).
+            </p>
+          </div>
+        </div>
+        <!-- Soft Hero Wave (wave image2.png + wave image3.png) + Lightweight Vector Ribbon -->
+        <div class="wave-band wave-band--hero" aria-hidden="true">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:4%; bottom:-22%;" />
+          <img src="assets/images/wave image2.png" alt="" class="wave-img-layer wave-img-layer--silk" style="left:-2%; bottom:-8%;" />
+        </div>
+        <div class="aurora-wave aurora-wave--subpage" aria-hidden="true">
+          <svg class="aurora-svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="upHeroG1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.68"/>
+                <stop offset="50%" stop-color="#2563EB" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.65"/>
+              </linearGradient>
+              <linearGradient id="upHeroG2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+                <stop offset="50%" stop-color="#6366F1" stop-opacity="0.54"/>
+                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.48"/>
+              </linearGradient>
+            </defs>
+            <path class="wave-path wave-path--back" fill="url(#upHeroG2)" d="M0,130 C240,70 480,190 740,125 C1000,60 1220,165 1440,115 L1440,240 L0,240 Z"/>
+            <path class="wave-path wave-path--mid" fill="url(#upHeroG1)" d="M0,160 C280,105 520,210 800,150 C1060,95 1260,185 1440,140 L1440,240 L0,240 Z"/>
+            <path class="wave-stroke wave-stroke--violet" stroke="url(#upHeroG2)" d="M0,130 C240,70 480,190 740,125 C1000,60 1220,165 1440,115"/>
+            <path class="wave-stroke" stroke="url(#upHeroG1)" d="M0,160 C280,105 520,210 800,150 C1060,95 1260,185 1440,140"/>
+          </svg>
+        </div>
+        <a href="#checkout-area" class="scroll-cue">Khám phá thêm ↓</a>
+      </section>
+
+      <!-- Multi-step QR Checkout Section -->
+      <section class="section" id="checkout-area" style="padding-top:2.5rem; overflow:hidden;">
+        <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle" style="width:48px; top:14%; right:8%;" aria-hidden="true" />
+        <div class="aurora-orb aurora-orb--violet" style="width:440px; height:440px; top:10%; left:-160px;" aria-hidden="true"></div>
+        <div class="aurora-orb aurora-orb--cyan" style="width:400px; height:400px; bottom:5%; right:-140px;" aria-hidden="true"></div>
+        <div class="container" style="position:relative; z-index:2;">
+          <div class="checkout-grid">
+            <!-- Left: 4-Step Checkout Wizard (rendered by js/checkout.js) -->
+            <div id="checkoutWizardContainer"></div>
+
+            <!-- Right: Dynamic Order Summary -->
+            <aside class="glass-panel" id="orderSummaryBox"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Soft Aura Transition (wave image2.png + wave image3.png) -->
+      <div class="wave-band wave-band--transition" aria-hidden="true">
+        <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:14%; top:-28%;" />
+        <img src="assets/images/wave image2.png" alt="" class="wave-img-layer wave-img-layer--silk" style="left:-2%; top:10%;" />
+      </div>
+
+      <!-- Full Comparison Table from PRD Section 6 -->
+      <section class="section" id="compare">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">So sánh chi tiết Free và FinFlow Partner</h2>
+            <p class="section-lead">Phân tách rõ ràng tính năng giữa gói theo dõi tài chính cơ bản và gói phân tích, dự báo chuyên sâu.</p>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Chức năng</th>
+                  <th>Gói Free<br /><span style="font-size:0.76rem; font-weight:400; color:var(--text-muted);">0đ / tháng</span></th>
+                  <th class="compare-col-partner"><span class="gradient-text-soft">FinFlow Partner</span><br /><span style="font-size:0.76rem; font-weight:500; color:#7DD3FC;">49.000đ / tháng</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Quản lý thu / chi không giới hạn giao dịch</td><td>✅ Có</td><td class="compare-col-partner">✅ Có</td></tr>
+                <tr><td>Quản lý tài khoản / ví (tiền mặt, ngân hàng, ví điện tử)</td><td>Giới hạn (2 ví)</td><td class="compare-col-partner">⭐ Không giới hạn</td></tr>
+                <tr><td>Quản lý nhiều nguồn thu nhập</td><td>Giới hạn (2 nguồn)</td><td class="compare-col-partner">⭐ Không giới hạn</td></tr>
+                <tr><td>Giao dịch định kỳ</td><td>✅ Có</td><td class="compare-col-partner">✅ Có</td></tr>
+                <tr><td>Dashboard tổng quan</td><td>Cơ bản</td><td class="compare-col-partner">⭐ Cá nhân hóa</td></tr>
+                <tr><td>Ngân sách theo danh mục (Budget)</td><td>Giới hạn (2 ngân sách)</td><td class="compare-col-partner">⭐ Không giới hạn</td></tr>
+                <tr><td>Mục tiêu tài chính (Goals)</td><td>Theo dõi tiến độ</td><td class="compare-col-partner">⭐ Dự báo thời điểm đạt &amp; gợi ý tối ưu</td></tr>
+                <tr><td>Phân tích độ ổn định &amp; biến động thu nhập (Income Stability)</td><td>🔒 Khóa</td><td class="compare-col-partner">⭐ Đầy đủ</td></tr>
+                <tr><td>Financial Health Score (0–100) kèm giải thích</td><td>🔒 Khóa</td><td class="compare-col-partner">⭐ Đầy đủ</td></tr>
+                <tr><td>Dự báo dòng tiền &amp; số dư tương lai (Cash Flow Forecast)</td><td>🔒 Khóa</td><td class="compare-col-partner">⭐ Đầy đủ</td></tr>
+                <tr><td>Cảnh báo rủi ro thiếu hụt dòng tiền theo mốc ngày</td><td>Cảnh báo ngân sách cơ bản</td><td class="compare-col-partner">⭐ Cảnh báo nâng cao theo dự báo</td></tr>
+                <tr><td>Phân tích kịch bản tài chính (What-if Scenario)</td><td>🔒 Khóa</td><td class="compare-col-partner">⭐ Mô phỏng trực tiếp</td></tr>
+                <tr><td>Insight tài chính thông minh</td><td>Giới hạn</td><td class="compare-col-partner">⭐ Đầy đủ</td></tr>
+                <tr><td>Freelancer Studio (Khách hàng, Dự án, Lợi nhuận, Invoice &amp; Công nợ)</td><td>🔒 Khóa</td><td class="compare-col-partner">✅ Đầy đủ</td></tr>
+                <tr><td>Xuất báo cáo tài chính (CSV / In báo cáo)</td><td>🔒 Khóa</td><td class="compare-col-partner">✅ Có</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="wave-band wave-band--footer" aria-hidden="true">
+        <div class="wave-band-mask">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:50%; top:-15%; transform:translateX(-50%);" />
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <a href="index.html" class="brand-logo">
+            <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+          </a>
+          <p class="footer-tagline">Hiểu dòng tiền, vững chi tiêu.</p>
+        </div>
+
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>Điều hướng</h4>
+            <ul class="footer-links">
+              <li><a href="index.html">Trang chủ</a></li>
+              <li><a href="about.html">Về chúng tôi</a></li>
+              <li><a href="contact.html">Hỗ trợ &amp; Liên hệ</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Chính sách</h4>
+            <ul class="footer-links">
+              <li><a href="policy.html#privacy">Chính sách bảo mật</a></li>
+              <li><a href="policy.html#terms">Điều khoản sử dụng</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <div class="footer-links">
+              <span class="footer-contact-row">Mr.Tùng:</span>
+              <a href="mailto:tungfinflow@gmail.com" class="footer-contact-row">
+                <img src="assets/icons/mail icon.png" alt="" class="footer-contact-icon" />
+                <span>tungfinflow@gmail.com</span>
+              </a>
+              <a href="tel:0336868999" class="footer-contact-row">
+                <img src="assets/icons/call icon.png" alt="" class="footer-contact-icon" />
+                <span>0336868999</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Mạng xã hội</h4>
+            <div class="footer-socials">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook FinFlow">
+                <img src="assets/icons/facebook icon.png" alt="Facebook" />
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram FinFlow">
+                <img src="assets/icons/insta icon.png" alt="Instagram" />
+              </a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="X FinFlow">
+                <img src="assets/icons/x icon.png" alt="X" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          © 2026 FinFlow. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

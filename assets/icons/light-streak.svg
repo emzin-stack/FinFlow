@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" fill="none">
+  <defs>
+    <linearGradient id="streakG1" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#6366F1" stop-opacity="0.55"/>
+      <stop offset="58%" stop-color="#38BDF8" stop-opacity="0.85"/>
+      <stop offset="82%" stop-color="#2563EB" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="streakBlur" x="-15%" y="-80%" width="130%" height="260%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <path d="M20 112 C180 42 420 118 620 46" stroke="url(#streakG1)" stroke-width="22" stroke-linecap="round" filter="url(#streakBlur)" opacity="0.7"/>
+  <path d="M20 112 C180 42 420 118 620 46" stroke="url(#streakG1)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M55 126 C220 66 440 128 600 66" stroke="url(#streakG1)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+</svg>

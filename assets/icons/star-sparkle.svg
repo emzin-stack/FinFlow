@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="spCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="28%" stop-color="#38BDF8" stop-opacity="0.65"/>
+      <stop offset="65%" stop-color="#6366F1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spRay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="96" fill="url(#spCore)"/>
+  <path d="M120 26 C123 95 145 117 214 120 C145 123 123 145 120 214 C117 145 95 123 26 120 C95 117 117 95 120 26 Z" fill="url(#spRay)"/>
+  <circle cx="120" cy="120" r="8" fill="#FFFFFF" opacity="0.92"/>
+  <path d="M184 52 C185 65 189 69 202 70 C189 71 185 75 184 88 C183 75 179 71 166 70 C179 69 183 65 184 52 Z" fill="#BAE6FD" opacity="0.85"/>
+  <path d="M58 164 C59 173 62 176 71 177 C62 178 59 181 58 190 C57 181 54 178 45 177 C54 176 57 173 58 164 Z" fill="#A5B4FC" opacity="0.8"/>
+</svg>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Trang chủ cá nhân</title>
+  <meta name="description" content="Trang chủ cá nhân FinFlow: tổng quan số dư, dòng tiền tháng, thao tác nhanh, giao dịch gần đây và trạng thái gói dịch vụ." />
+  <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
+
+  <!-- Google Font: Inter (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Logged-in App Navbar -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="home.html" class="brand-logo" aria-label="FinFlow Trang chủ cá nhân">
+          <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="nav-wrap" id="navWrap" aria-label="Điều hướng ứng dụng">
+          <ul class="nav-links" id="navLinksList">
+            <li><a href="home.html" class="nav-link active">Tổng quan</a></li>
+            <li><a href="dashboard.html?tab=transactions" class="nav-link">Giao dịch</a></li>
+            <li><a href="dashboard.html?tab=overview" class="nav-link">Báo cáo</a></li>
+            <li><a href="upgrade.html" class="nav-link">Gói dịch vụ</a></li>
+            <li><a href="contact.html" class="nav-link">Hỗ trợ</a></li>
+          </ul>
+          <div class="header-auth-area" id="headerAuthArea"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Personalized Welcome Hero + Animated SVG Aurora Wave -->
+      <section class="home-welcome-hero">
+        <div class="container home-welcome-inner">
+          <div class="home-welcome-copy">
+            <div class="home-welcome-meta">
+              <span id="homePlanBadge" class="plan-chip plan-chip--free">GÓI FREE</span>
+              <span id="homeRoleText" class="text-muted" style="font-size:0.84rem;"></span>
+            </div>
+            <h1 class="home-welcome-title" id="homeGreeting">Xin chào!</h1>
+            <p class="home-welcome-summary" id="homeSummaryText">
+              Đang tổng hợp tình hình tài chính tháng 12/2026 của bạn...
+            </p>
+          </div>
+
+          <div class="home-welcome-actions">
+            <button type="button" class="btn btn-primary" id="homeAddTxBtn">+ Thêm giao dịch</button>
+            <a href="dashboard.html" class="btn btn-outline">Mở Dashboard chi tiết ↗</a>
+          </div>
+        </div>
+
+        <!-- Soft Hero Wave (wave image.png + wave image3.png) + Lightweight Vector Ribbon -->
+        <div class="wave-band wave-band--hero" style="height:200px;" aria-hidden="true">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:6%; bottom:-26%;" />
+          <img src="assets/images/wave image.png" alt="" class="wave-img-layer wave-img-layer--silk wave-img-layer--flip" style="left:-2%; bottom:-12%;" />
+        </div>
+        <div class="aurora-wave aurora-wave--subpage" aria-hidden="true">
+          <svg class="aurora-svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="homeHeroG1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.65"/>
+                <stop offset="50%" stop-color="#2563EB" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.65"/>
+              </linearGradient>
+              <linearGradient id="homeHeroG2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.42"/>
+                <stop offset="50%" stop-color="#6366F1" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.46"/>
+              </linearGradient>
+            </defs>
+            <path class="wave-path wave-path--back" fill="url(#homeHeroG2)" d="M0,125 C260,55 520,185 820,115 C1100,48 1280,158 1440,104 L1440,240 L0,240 Z"/>
+            <path class="wave-path wave-path--mid" fill="url(#homeHeroG1)" d="M0,162 C290,102 560,210 860,148 C1130,90 1295,180 1440,136 L1440,240 L0,240 Z"/>
+            <path class="wave-stroke wave-stroke--violet" stroke="url(#homeHeroG2)" d="M0,125 C260,55 520,185 820,115 C1100,48 1280,158 1440,104"/>
+            <path class="wave-stroke" stroke="url(#homeHeroG1)" d="M0,162 C290,102 560,210 860,148 C1130,90 1295,180 1440,136"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Main Personal Home Content -->
+      <section class="home-hub-section" style="overflow:hidden;">
+        <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:360px; bottom:4%; left:-120px; opacity:0.35;" aria-hidden="true" />
+        <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle" style="width:46px; top:10%; right:5%;" aria-hidden="true" />
+        <div class="aurora-orb aurora-orb--violet" style="width:420px; height:420px; top:12%; right:-160px;" aria-hidden="true"></div>
+        <div class="aurora-orb aurora-orb--cyan" style="width:380px; height:380px; bottom:8%; left:-140px;" aria-hidden="true"></div>
+        <div class="container" style="position:relative; z-index:2;">
+          <!-- 1. Overview KPI Cards -->
+          <div class="dash-kpi-grid" id="homeKpiGrid"></div>
+
+          <!-- 2. Quick Actions -->
+          <div class="home-block">
+            <div class="home-block-head">
+              <h2>Thao tác nhanh</h2>
+              <span class="text-muted" style="font-size:0.84rem;">Truy cập tức thì các tác vụ quản lý dòng tiền hằng ngày</span>
+            </div>
+
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-card" id="qaAddTxBtn">
+                <span class="qa-icon qa-icon--cyan" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </span>
+                <div>
+                  <strong>Thêm giao dịch</strong>
+                  <span>Ghi nhận thu/chi &amp; danh mục mới</span>
+                </div>
+              </button>
+
+              <a href="dashboard.html?tab=transactions" class="quick-action-card">
+                <span class="qa-icon qa-icon--blue" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M17 14l-5 5-5-5"/></svg>
+                </span>
+                <div>
+                  <strong>Xem lịch sử giao dịch</strong>
+                  <span>Lọc, sửa, xóa &amp; xuất báo cáo</span>
+                </div>
+              </a>
+
+              <a href="dashboard.html?tab=forecast" class="quick-action-card">
+                <span class="qa-icon qa-icon--violet" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+                </span>
+                <div>
+                  <strong>Phân tích dòng tiền</strong>
+                  <span>Dự báo 30–90 ngày &amp; What-if</span>
+                </div>
+              </a>
+
+              <a href="dashboard.html?tab=budgets" class="quick-action-card">
+                <span class="qa-icon qa-icon--green" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </span>
+                <div>
+                  <strong>Mục tiêu &amp; ngân sách</strong>
+                  <span>Kiểm soát hạn mức &amp; tiết kiệm</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- 3. Two-Column Hub: Recent Transactions + Plan Status / Premium Insights -->
+          <div class="home-hub-grid">
+            <!-- Left: Recent 5 Transactions -->
+            <article class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h2 class="dash-panel-title">Giao dịch gần đây</h2>
+                  <p class="dash-panel-sub">5 giao dịch mới nhất trong tài khoản của bạn</p>
+                </div>
+                <a href="dashboard.html?tab=transactions" class="btn btn-outline btn-sm">Xem tất cả →</a>
+              </div>
+              <div class="dash-table-wrap">
+                <table class="dash-table" style="min-width:460px;">
+                  <thead>
+                    <tr>
+                      <th>Mô tả</th>
+                      <th>Danh mục</th>
+                      <th>Ngày</th>
+                      <th style="text-align:right;">Số tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody id="homeRecentTxBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Right: Plan Status (Free Limits + Upgrade Banner OR Premium Unlocked Widgets) -->
+            <aside id="homePlanPanel"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seamless Footer Blend -->
+      <div class="wave-band wave-band--footer" aria-hidden="true">
+        <div class="wave-band-mask">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:50%; top:-15%; transform:translateX(-50%);" />
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <a href="home.html" class="brand-logo">
+            <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+          </a>
+          <p class="footer-tagline">Hiểu dòng tiền, vững chi tiêu.</p>
+        </div>
+
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>Ứng dụng</h4>
+            <ul class="footer-links">
+              <li><a href="home.html">Tổng quan</a></li>
+              <li><a href="dashboard.html?tab=transactions">Giao dịch thu/chi</a></li>
+              <li><a href="dashboard.html?tab=overview">Báo cáo &amp; Dashboard</a></li>
+              <li><a href="upgrade.html">Gói dịch vụ</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Chính sách &amp; Giới thiệu</h4>
+            <ul class="footer-links">
+              <li><a href="about.html">Về chúng tôi</a></li>
+              <li><a href="contact.html">Hỗ trợ &amp; Liên hệ</a></li>
+              <li><a href="policy.html#privacy">Chính sách bảo mật</a></li>
+              <li><a href="policy.html#terms">Điều khoản sử dụng</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <div class="footer-links">
+              <span class="footer-contact-row">Mr.Tùng:</span>
+              <a href="mailto:tungfinflow@gmail.com" class="footer-contact-row">
+                <img src="assets/icons/mail icon.png" alt="" class="footer-contact-icon" />
+                <span>tungfinflow@gmail.com</span>
+              </a>
+              <a href="tel:0336868999" class="footer-contact-row">
+                <img src="assets/icons/call icon.png" alt="" class="footer-contact-icon" />
+                <span>0336868999</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Mạng xã hội</h4>
+            <div class="footer-socials">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook FinFlow">
+                <img src="assets/icons/facebook icon.png" alt="Facebook" />
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram FinFlow">
+                <img src="assets/icons/insta icon.png" alt="Instagram" />
+              </a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="X FinFlow">
+                <img src="assets/icons/x icon.png" alt="X" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          © 2026 FinFlow. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Quick Add Transaction Modal (supports Custom "Khác" categories) -->
+  <div class="modal-backdrop" id="homeTxModal" role="dialog" aria-modal="true" aria-labelledby="homeTxModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="homeTxModalTitle" style="font-size:1.15rem; font-weight:700;">Thêm giao dịch nhanh</h2>
+        <button type="button" class="modal-close" id="closeHomeTxModal" aria-label="Đóng">✕</button>
+      </div>
+      <form id="homeTxForm">
+        <div class="form-group">
+          <label class="form-label" for="homeTxType">Loại giao dịch</label>
+          <select id="homeTxType" class="form-input-dark">
+            <option value="expense">Chi tiêu (-)</option>
+            <option value="income">Thu nhập (+)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="homeTxTitle">Mô tả giao dịch</label>
+          <input type="text" id="homeTxTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án..." required />
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="homeTxAmount">Số tiền (VNĐ)</label>
+            <input type="number" id="homeTxAmount" class="form-input-dark" min="1000" step="1000" placeholder="500000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="homeTxDate">Ngày giao dịch</label>
+            <input type="date" id="homeTxDate" class="form-input-dark" required />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="homeTxCategory">Danh mục / Nguồn thu</label>
+            <select id="homeTxCategory" class="form-input-dark"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="homeTxWallet">Ví / Tài khoản</label>
+            <select id="homeTxWallet" class="form-input-dark"></select>
+          </div>
+        </div>
+
+        <div class="custom-cat-box" id="homeCustomCatWrap">
+          <label class="form-label" for="homeCustomCatInput" style="font-size:0.83rem; color:#7DD3FC;">Tự đặt tên danh mục mới</label>
+          <input type="text" id="homeCustomCatInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe..." maxlength="40" />
+          <p class="custom-cat-error" id="homeCustomCatError"></p>
+        </div>
+
+        <div id="homeCustomCatChipsWrap" style="display:none; margin-bottom:1rem;">
+          <span class="text-muted" style="font-size:0.75rem;">Danh mục bạn đã tự tạo (nhấn để chọn hoặc × để xóa):</span>
+          <div class="custom-cat-chips" id="homeCustomCatChips"></div>
+        </div>
+
+        <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
+          <input type="checkbox" id="homeTxRecurring" style="width:16px; height:16px; accent-color:#38BDF8;" />
+          <label for="homeTxRecurring" style="font-size:0.86rem; color:#CBD5E1; cursor:pointer;">Đánh dấu là giao dịch định kỳ hằng tháng</label>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
+          <button type="button" class="btn btn-outline btn-sm" id="cancelHomeTxModal">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm">Lưu giao dịch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="homeToast" role="status" aria-live="polite"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+/* ==========================================================================
+   FinFlow Responsive Styles (Tablet & Mobile)
+   ========================================================================== */
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 3rem;
+  }
+
+  .hero-desc {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-float-row {
+    margin: 2rem auto 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-float-item--shield,
+  .hero-float-item--coin,
+  .hero-float-item--chart {
+    transform: none;
+  }
+
+  .why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature-row {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .auth-grid,
+  .checkout-grid,
+  .home-hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Dashboard tablet */
+  .dash-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dash-sidebar {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 1200;
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+    width: 270px !important;
+  }
+
+  .dash-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .dash-mobile-btn {
+    display: inline-flex !important;
+  }
+
+  .dash-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dash-two-col {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Mobile (<= 768px) */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 68px;
+  }
+
+  .mobile-toggle {
+    display: inline-flex;
+  }
+
+  .nav-wrap {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+    padding: 1.5rem 1.25rem 1.75rem;
+    background: rgba(7, 11, 26, 0.97);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-subtle);
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--transition-base), opacity var(--transition-fast);
+  }
+
+  .nav-wrap.is-open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .header-auth-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-auth-area .btn {
+    width: 100%;
+  }
+
+  .hero-home {
+    padding: calc(var(--header-height) + 2rem) 0 5rem;
+    min-height: 100svh;
+  }
+
+  .hero-float-row {
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-float-item--shield img {
+    width: 88px;
+  }
+
+  .hero-float-item--coin img {
+    width: 108px;
+  }
+
+  .hero-float-item--chart img {
+    width: 94px;
+  }
+
+  .why-card-title {
+    min-height: auto;
+  }
+
+  .values-star {
+    opacity: 0.48 !important;
+  }
+
+  .section {
+    padding: 3.75rem 0;
+  }
+
+  .why-grid,
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-card {
+    padding: 1.85rem 1.4rem;
+    border-radius: 26px;
+  }
+
+  .pricing-card {
+    padding: 2rem 1.35rem;
+  }
+
+  .contact-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .pay-methods,
+  .cycle-grid,
+  .pay-method-grid,
+  .qr-stage,
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-welcome-hero {
+    padding: calc(var(--header-height) + 2rem) 0 4.5rem;
+  }
+
+  .qr-column {
+    margin: 0 auto;
+  }
+
+  .checkout-card {
+    padding: 1.5rem 1.2rem;
+  }
+
+  .step-node span:last-child {
+    font-size: 0.68rem;
+  }
+
+  .demo-creds {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .aurora-wave--hero {
+    height: 170px;
+  }
+
+  .aurora-wave--subpage {
+    height: 140px;
+  }
+
+  .wave-band--hero {
+    height: 180px;
+  }
+
+  .wave-band--transition,
+  .wave-band--footer {
+    height: 95px;
+  }
+
+  .wave-img-layer--glow,
+  .wave-img-layer--silk {
+    width: 115vw;
+  }
+
+  .bg-orbit {
+    width: 240px !important;
+    opacity: 0.3;
+  }
+
+  .bg-streak {
+    opacity: 0.4;
+  }
+
+  .scroll-cue {
+    display: none;
+  }
+
+  .dash-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dash-topbar {
+    flex-wrap: wrap;
+    gap: 0.75rem !important;
+  }
+}

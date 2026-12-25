@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Hỗ trợ &amp; Liên hệ</title>
+  <meta name="description" content="Giải đáp câu hỏi thường gặp và gửi lời nhắn hỗ trợ trực tiếp cho đội ngũ FinFlow." />
+  <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
+
+  <!-- Google Font: Inter (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Navbar -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="index.html" class="brand-logo" aria-label="FinFlow Trang chủ">
+          <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="nav-wrap" id="navWrap" aria-label="Điều hướng chính">
+          <ul class="nav-links">
+            <li><a href="index.html" class="nav-link">Trang chủ</a></li>
+            <li><a href="about.html" class="nav-link">Về chúng tôi</a></li>
+            <li><a href="contact.html" class="nav-link active">Hỗ trợ &amp; Liên hệ</a></li>
+          </ul>
+          <div class="header-auth-area" id="headerAuthArea">
+            <a href="login.html" class="btn btn-primary btn-sm">Đăng nhập</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO SECTION (Matching Screen 3) -->
+      <section class="subpage-hero">
+        <img src="assets/icons/Logo1.png" alt="" class="subpage-hero-watermark" aria-hidden="true" />
+        <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:400px; top:12%; right:-100px;" aria-hidden="true" />
+        <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle" style="width:52px; top:24%; left:14%;" aria-hidden="true" />
+
+        <div class="container">
+          <div class="subpage-hero-inner">
+            <h1 class="subpage-hero-title">Chúng tôi luôn sẵn sàng<br />lắng nghe</h1>
+            <p class="subpage-hero-desc">
+              Bạn có câu hỏi, cần hỗ trợ hay muốn chia sẻ ý tưởng để FinFlow ngày càng tốt hơn? Hãy gửi lời nhắn cho chúng tôi. Mọi ý kiến đóng góp của bạn đều là động lực để FinFlow không ngừng cải thiện và mang đến trải nghiệm quản lý tài chính tốt hơn. Xin chân thành cảm ơn!
+            </p>
+          </div>
+        </div>
+
+        <!-- Soft Hero Wave (wave image.png + wave image3.png) + Lightweight Vector Ribbon -->
+        <div class="wave-band wave-band--hero" aria-hidden="true">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:-6%; bottom:-22%;" />
+          <img src="assets/images/wave image.png" alt="" class="wave-img-layer wave-img-layer--silk wave-img-layer--flip" style="left:-2%; bottom:-8%;" />
+        </div>
+        <div class="aurora-wave aurora-wave--subpage" aria-hidden="true">
+          <svg class="aurora-svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="cntHeroG1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.6"/>
+                <stop offset="50%" stop-color="#1A6B78" stop-opacity="0.68"/>
+                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.58"/>
+              </linearGradient>
+              <linearGradient id="cntHeroG2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.42"/>
+                <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#1A6B78" stop-opacity="0.44"/>
+              </linearGradient>
+            </defs>
+            <path class="wave-path wave-path--back" fill="url(#cntHeroG2)" d="M0,128 C250,62 520,185 800,118 C1080,55 1270,158 1440,105 L1440,240 L0,240 Z"/>
+            <path class="wave-path wave-path--mid" fill="url(#cntHeroG1)" d="M0,162 C290,102 580,208 880,148 C1140,95 1290,178 1440,136 L1440,240 L0,240 Z"/>
+            <path class="wave-stroke wave-stroke--violet" stroke="url(#cntHeroG2)" d="M0,128 C250,62 520,185 800,118 C1080,55 1270,158 1440,105"/>
+            <path class="wave-stroke" stroke="url(#cntHeroG1)" d="M0,162 C290,102 580,208 880,148 C1140,95 1290,178 1440,136"/>
+          </svg>
+        </div>
+        <a href="#faq" class="scroll-cue">Khám phá thêm ↓</a>
+      </section>
+
+      <!-- FAQ SECTION (Matching Screen 3 + Interactive Accordion) -->
+      <section class="faq-section" id="faq">
+        <img src="assets/images/question mark.png" alt="" class="faq-bg-q faq-bg-q--1" aria-hidden="true" />
+        <img src="assets/images/question mark.png" alt="" class="faq-bg-q faq-bg-q--2" aria-hidden="true" />
+        <img src="assets/images/question mark.png" alt="" class="faq-bg-q faq-bg-q--3" aria-hidden="true" />
+        <img src="assets/images/question mark.png" alt="" class="faq-bg-q faq-bg-q--4" aria-hidden="true" />
+
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">Câu hỏi thường gặp</h2>
+          </div>
+
+          <div class="faq-toolbar">
+            <input type="search" id="faqSearch" class="faq-search" placeholder="Tìm nhanh câu hỏi (VD: dùng thử, MoMo, Partner, dữ liệu...)" aria-label="Tìm kiếm câu hỏi thường gặp" />
+            <button type="button" id="faqToggleAll" class="btn btn-outline btn-sm">Thu gọn tất cả</button>
+          </div>
+
+          <div class="faq-list" id="faqList">
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>FinFlow có miễn phí không?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    FinFlow cung cấp 7 ngày dùng thử miễn phí để bạn trải nghiệm các tính năng quản lý tài chính. Sau thời gian dùng thử, bạn cần nâng cấp lên gói Partner để tiếp tục sử dụng các chức năng nâng cao của FinFlow.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>Điều gì xảy ra khi hết 7 ngày dùng thử miễn phí?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    Khi thời gian dùng thử kết thúc, các chức năng nâng cao của FinFlow sẽ bị khóa. Bạn vẫn có thể truy cập trang nâng cấp gói Partner, nhưng cần hoàn tất nâng cấp để tiếp tục sử dụng đầy đủ các tính năng phân tích và dự báo của hệ thống.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>Gói Partner có giá bao nhiêu?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    Gói Partner có giá 49.000 VND/tháng, cho phép bạn tiếp tục sử dụng toàn bộ tính năng của FinFlow.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>Tôi có thể thanh toán gói Partner bằng cách nào?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    Bạn có thể thanh toán gói Partner thông qua chuyển khoản ngân hàng và thông qua các ví điện tử được hỗ trợ là MoMo và ZaloPay. Sau khi giao dịch được xác nhận thành công, tài khoản Premium sẽ được kích hoạt.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>Làm thế nào để nâng cấp lên gói Partner?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    Sau khi đăng nhập thành công, bạn truy cập <a href="upgrade.html" style="color: var(--accent-cyan); text-decoration: underline;">trang nâng cấp gói Partner</a>, kiểm tra thông tin gói dịch vụ và thực hiện thanh toán theo hướng dẫn.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item is-open">
+              <button class="faq-question" type="button" aria-expanded="true">
+                <span>Dữ liệu tài chính của tôi có được giữ lại sau khi mua gói Partner không?</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>
+                    Có. Toàn bộ dữ liệu tài chính bạn đã nhập trước đó vẫn được lưu giữ. Sau khi nâng cấp lên Partner thành công, bạn có thể tiếp tục truy cập và sử dụng dữ liệu của mình mà không cần nhập lại từ đầu.
+                  </p>
+                </div>
+              </div>
+            </article>
+            <div class="faq-empty" id="faqEmpty">Không tìm thấy câu hỏi phù hợp. Hãy gửi lời nhắn ở biểu mẫu bên dưới để được hỗ trợ trực tiếp!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT FORM SECTION (Matching Screen 3) -->
+      <section class="contact-form-section" id="contact-form" style="overflow:hidden;">
+        <img src="assets/icons/light-streak.svg" alt="" class="bg-streak" style="width:500px; bottom:10%; left:-6%;" aria-hidden="true" />
+        <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle bg-sparkle--slow" style="width:48px; bottom:24%; left:8%;" aria-hidden="true" />
+        <div class="aurora-orb aurora-orb--cyan" style="width:420px; height:420px; top:12%; left:-150px;" aria-hidden="true"></div>
+        <div class="aurora-orb aurora-orb--violet" style="width:440px; height:440px; bottom:6%; right:-160px;" aria-hidden="true"></div>
+        <img src="assets/icons/Linear Star.png" alt="" class="bg-linear-star" style="width:260px; top:18%; right:3%;" aria-hidden="true" />
+        <div class="container" style="position:relative; z-index:2;">
+          <div class="section-header">
+            <h2 class="section-title">Bạn chưa tìm thấy câu trả lời mình cần?</h2>
+            <p class="section-lead">
+              Nếu chưa tìm thấy câu trả lời phù hợp, hãy gửi lời nhắn cho đội ngũ FinFlow.<br />
+              Chúng tôi luôn sẵn sàng lắng nghe ý kiến của bạn.
+            </p>
+          </div>
+
+          <div class="contact-card">
+            <div class="contact-card-logo">
+              <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+            </div>
+
+            <form id="contactForm" novalidate>
+              <div class="form-group" id="groupName">
+                <label class="form-label" for="contactName">Họ và tên</label>
+                <input type="text" id="contactName" name="name" class="form-input-light" placeholder="Nhập họ và tên của bạn" required />
+                <p class="form-error">Vui lòng nhập họ và tên của bạn (ít nhất 2 ký tự).</p>
+              </div>
+
+              <div class="form-group" id="groupEmail">
+                <label class="form-label" for="contactEmail">Email liên hệ</label>
+                <input type="email" id="contactEmail" name="email" class="form-input-light" placeholder="Nhập email của bạn" required />
+                <p class="form-error">Vui lòng nhập địa chỉ email hợp lệ.</p>
+              </div>
+
+              <div class="form-group" id="groupTopic">
+                <span class="form-label">Chủ đề</span>
+                <input type="hidden" id="contactTopic" name="topic" value="Tài khoản & đăng nhập" />
+                <div class="topic-pills" role="group" aria-label="Chọn chủ đề liên hệ">
+                  <button type="button" class="topic-pill is-selected" data-topic="Tài khoản & đăng nhập">Tài khoản &amp; đăng nhập</button>
+                  <button type="button" class="topic-pill" data-topic="Gói dịch vụ & thanh toán">Gói dịch vụ &amp; thanh toán</button>
+                  <button type="button" class="topic-pill" data-topic="Cách sử dụng & tính năng">Cách sử dụng &amp; tính năng</button>
+                  <button type="button" class="topic-pill" data-topic="Báo lỗi kỹ thuật">Báo lỗi kỹ thuật</button>
+                  <button type="button" class="topic-pill" data-topic="Góp ý & đề xuất">Góp ý &amp; đề xuất</button>
+                  <button type="button" class="topic-pill" data-topic="Chính sách & Điều khoản">Chính sách &amp; Điều khoản</button>
+                  <button type="button" class="topic-pill" data-topic="Câu hỏi khác" id="contactOtherTopicBtn">Câu hỏi khác</button>
+                </div>
+                <div class="contact-custom-topic" id="contactCustomTopicWrap">
+                  <label class="form-label" for="contactCustomTopic" style="font-size:0.84rem; color:#7DD3FC;">Nhập tên chủ đề tùy chỉnh</label>
+                  <input type="text" id="contactCustomTopic" class="form-input-light" placeholder="VD: Hợp tác doanh nghiệp, Đề xuất tích hợp..." maxlength="40" />
+                  <p class="form-error" id="contactCustomTopicError" style="display:none;"></p>
+                </div>
+              </div>
+
+              <div class="form-group" id="groupMessage">
+                <label class="form-label" for="contactMessage">Nội dung liên hệ</label>
+                <textarea id="contactMessage" name="message" class="form-input-light" placeholder="Mô tả vấn đề hoặc câu hỏi của bạn..." required></textarea>
+                <p class="form-error">Vui lòng nhập nội dung liên hệ (ít nhất 10 ký tự).</p>
+              </div>
+
+              <button type="submit" class="btn btn-teal btn-block">Gửi lời nhắn</button>
+
+              <div class="form-feedback form-feedback--success" id="contactSuccess" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="ticket-history" id="ticketHistory" style="display:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+              <h3 style="font-size:1rem; font-weight:700;">Yêu cầu hỗ trợ đã gửi gần đây</h3>
+              <button type="button" id="clearTicketsBtn" class="btn btn-outline btn-sm" style="padding:0.35rem 0.7rem; font-size:0.76rem;">Xóa lịch sử</button>
+            </div>
+            <div id="ticketHistoryList"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wave-band wave-band--footer" aria-hidden="true">
+        <div class="wave-band-mask">
+          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:50%; top:-15%; transform:translateX(-50%);" />
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <a href="index.html" class="brand-logo">
+            <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+          </a>
+          <p class="footer-tagline">Hiểu dòng tiền, vững chi tiêu.</p>
+        </div>
+
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>Điều hướng</h4>
+            <ul class="footer-links">
+              <li><a href="index.html">Trang chủ</a></li>
+              <li><a href="about.html">Về chúng tôi</a></li>
+              <li><a href="contact.html">Hỗ trợ &amp; Liên hệ</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Chính sách</h4>
+            <ul class="footer-links">
+              <li><a href="policy.html#privacy">Chính sách bảo mật</a></li>
+              <li><a href="policy.html#terms">Điều khoản sử dụng</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <div class="footer-links">
+              <span class="footer-contact-row">Mr.Tùng:</span>
+              <a href="mailto:tungfinflow@gmail.com" class="footer-contact-row">
+                <img src="assets/icons/mail icon.png" alt="" class="footer-contact-icon" />
+                <span>tungfinflow@gmail.com</span>
+              </a>
+              <a href="tel:0336868999" class="footer-contact-row">
+                <img src="assets/icons/call icon.png" alt="" class="footer-contact-icon" />
+                <span>0336868999</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Mạng xã hội</h4>
+            <div class="footer-socials">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Facebook FinFlow">
+                <img src="assets/icons/facebook icon.png" alt="Facebook" />
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram FinFlow">
+                <img src="assets/icons/insta icon.png" alt="Instagram" />
+              </a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="X FinFlow">
+                <img src="assets/icons/x icon.png" alt="X" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          © 2026 FinFlow. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

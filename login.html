@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow — Đăng nhập &amp; Đăng ký tài khoản</title>
+  <meta name="description" content="Đăng nhập hoặc tạo tài khoản FinFlow để theo dõi thu chi, phân tích độ ổn định nguồn thu và dự báo dòng tiền cá nhân." />
+  <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
+
+  <!-- Google Font: Inter (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header / Navbar -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="index.html" class="brand-logo" aria-label="FinFlow Trang chủ">
+          <img src="assets/icons/Logo2.png" alt="Logo FinFlow" />
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="nav-wrap" id="navWrap" aria-label="Điều hướng chính">
+          <ul class="nav-links">
+            <li><a href="index.html" class="nav-link">Trang chủ</a></li>
+            <li><a href="about.html" class="nav-link">Về chúng tôi</a></li>
+            <li><a href="contact.html" class="nav-link">Hỗ trợ &amp; Liên hệ</a></li>
+          </ul>
+          <div class="header-auth-area" id="headerAuthArea">
+            <a href="upgrade.html" class="btn btn-outline btn-sm">So sánh gói</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="auth-section" style="overflow:hidden;">
+        <img src="assets/images/wave image4.png" alt="" class="wave-img-layer wave-img-layer--silk" style="left:-6%; bottom:-6%;" aria-hidden="true" />
+        <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:400px; top:8%; right:-120px; opacity:0.4;" aria-hidden="true" />
+        <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle" style="width:50px; top:18%; left:6%;" aria-hidden="true" />
+        <div class="aurora-orb aurora-orb--blue" style="width:450px; height:450px; top:10%; left:-160px;" aria-hidden="true"></div>
+        <div class="aurora-orb aurora-orb--violet" style="width:420px; height:420px; bottom:5%; right:-150px;" aria-hidden="true"></div>
+        <img src="assets/icons/Linear Star.png" alt="" class="bg-linear-star" style="width:240px; top:16%; right:4%;" aria-hidden="true" />
+        <div class="container" style="position:relative; z-index:2;">
+          <div class="auth-grid">
+            <!-- Left: Auth Form Panel (or Logged-in Guard) -->
+            <div class="glass-panel" id="authPanel">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+                <img src="assets/icons/Logo2.png" alt="Logo FinFlow" style="height:28px;" />
+                <span class="plan-chip plan-chip--free">Bảo mật Local</span>
+              </div>
+
+              <!-- Shown ONLY when already logged in -->
+              <div id="alreadyLoggedInBox" style="display:none;">
+                <h1 style="font-size:1.4rem; font-weight:700; margin-bottom:0.6rem;">Bạn đang đăng nhập</h1>
+                <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.15rem;">
+                  Để chuyển sang tài khoản khác, vui lòng bấm <strong>Đăng xuất</strong> trước khi đăng nhập lại.
+                </p>
+                <div style="padding:1.1rem; border-radius:14px; background:rgba(7,11,26,0.72); border:1px solid var(--border-cyan); margin-bottom:1.4rem;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+                    <strong id="loggedInName" style="font-size:1.05rem;"></strong>
+                    <span id="loggedInPlanChip" class="plan-chip"></span>
+                  </div>
+                  <div id="loggedInEmail" class="text-muted" style="font-size:0.86rem;"></div>
+                  <div id="loggedInRole" class="text-muted" style="font-size:0.82rem; margin-top:0.25rem;"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                  <a href="home.html" class="btn btn-primary btn-block">Về Trang chủ cá nhân ↗</a>
+                  <a href="dashboard.html" class="btn btn-outline btn-block">Mở Dashboard chi tiết</a>
+                  <button type="button" id="logoutFromLoginBtn" class="btn btn-outline btn-block" style="border-color:rgba(248,113,113,0.45); color:#FCA5A5;">
+                    Đăng xuất để đổi tài khoản
+                  </button>
+                </div>
+              </div>
+
+              <!-- Standard Login / Register UI -->
+              <div id="authFormsWrap">
+                <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+                  <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
+                  <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký tài khoản</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" class="form-input-dark" placeholder="Nhập địa chỉ email của bạn" autocomplete="email" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="loginPassword">Mật khẩu</label>
+                    <div class="password-wrap">
+                      <input type="password" id="loginPassword" class="form-input-dark" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" required />
+                      <button type="button" class="password-toggle" data-toggle-pass="loginPassword">Hiện</button>
+                    </div>
+                  </div>
+
+                  <div id="loginError" style="display:none; margin-bottom:1rem; padding:0.75rem 1rem; border-radius:10px; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.45); color:#FECACA; font-size:0.86rem;"></div>
+
+                  <button type="submit" class="btn btn-primary btn-block btn-lg">Đăng nhập vào FinFlow ↗</button>
+                  <p class="text-muted" style="font-size:0.82rem; margin-top:1.1rem; text-align:center;">
+                    Chưa có tài khoản? Chuyển sang tab <strong>Đăng ký tài khoản</strong> để dùng thử miễn phí 7 ngày.
+                  </p>
+                </form>
+
+                <!-- Register + Onboarding Form -->
+                <form id="registerForm" style="display:none;" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="regName">Họ và tên</label>
+                    <input type="text" id="regName" class="form-input-dark" placeholder="Nhập họ và tên của bạn" autocomplete="name" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="regEmail">Email</label>
+                    <input type="email" id="regEmail" class="form-input-dark" placeholder="you@example.com" autocomplete="email" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+                    <div class="password-wrap">
+                      <input type="password" id="regPassword" class="form-input-dark" placeholder="Tạo mật khẩu an toàn" autocomplete="new-password" required />
+                      <button type="button" class="password-toggle" data-toggle-pass="regPassword">Hiện</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="regIncomeType">Cấu trúc nguồn thu nhập của bạn (Onboarding)</label>
+                    <select id="regIncomeType" class="form-input-dark">
+                      <option value="stable">Nhóm A — Thu nhập cố định / định kỳ hằng tháng (Nhân viên văn phòng...)</option>
+                      <option value="variable">Nhóm B — Thu nhập biến động / nhiều nguồn thu (Freelancer, dự án...)</option>
+                    </select>
+                  </div>
+
+                  <div id="regError" style="display:none; margin-bottom:1rem; padding:0.75rem 1rem; border-radius:10px; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.45); color:#FECACA; font-size:0.86rem;"></div>
+
+                  <button type="submit" class="btn btn-primary btn-block btn-lg">Tạo tài khoản &amp; Bắt đầu miễn phí</button>
+                  <p class="text-muted" style="font-size:0.78rem; margin-top:0.9rem; text-align:center;">
+                    Bằng việc đăng ký, bạn đồng ý với <a href="policy.html#privacy" style="color:var(--accent-cyan);">Chính sách bảo mật</a> và <a href="policy.html#terms" style="color:var(--accent-cyan);">Điều khoản sử dụng</a>.
+                  </p>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right: Clean FinFlow Product Showcase -->
+            <div class="auth-showcase">
+              <div>
+                <h1 style="font-size:clamp(1.6rem, 2.8vw, 2.05rem); font-weight:700; line-height:1.25; margin-bottom:0.6rem;">
+                  Hiểu dòng tiền,<br /><span class="hero-title-accent">chủ động tương lai tài chính.</span>
+                </h1>
+                <p class="text-muted" style="font-size:0.93rem; line-height:1.68;">
+                  Không chỉ ghi chép thu chi, FinFlow giúp bạn phân tích độ ổn định từng nguồn thu, chấm điểm sức khỏe tài chính và dự báo dòng tiền tương lai ngay trên trình duyệt.
+                </p>
+              </div>
+
+              <div class="auth-showcase-img">
+                <img src="assets/images/image 1.png" alt="Xem trước bảng điều khiển tài chính FinFlow" />
+              </div>
+
+              <ul class="pricing-list" style="padding:0; gap:0.75rem; margin-bottom:0;">
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Tổng hợp thu nhập, chi tiêu, ngân sách &amp; mục tiêu tại một nơi.</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Cá nhân hóa phân tích theo nhóm thu nhập cố định hoặc biến động.</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Quyền lợi được kích hoạt đúng theo gói tài khoản của bạn (<a href="upgrade.html" style="color:var(--accent-cyan); text-decoration:underline;">So sánh Free &amp; Partner</a>).</span>
+                </li>
+              </ul>
+
+              <p class="text-muted" style="font-size:0.8rem;">
+                Cần hỗ trợ đăng nhập? <a href="contact.html" style="color:var(--accent-cyan);">Liên hệ đội ngũ FinFlow</a> hoặc xem <a href="policy.html" style="color:var(--accent-cyan);">Chính sách &amp; Điều khoản</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="wave-band wave-band--footer" style="height:80px; margin-top:0;" aria-hidden="true"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom" style="border-top:none; padding-top:0;">
+          © 2026 FinFlow. All rights reserved. · <a href="index.html" style="color:var(--accent-cyan);">Quay lại Trang chủ</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (function () {
+      const Auth = window.FinFlowAuth;
+      const alreadyBox = document.getElementById('alreadyLoggedInBox');
+      const formsWrap = document.getElementById('authFormsWrap');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const loginError = document.getElementById('loginError');
+      const regError = document.getElementById('regError');
+
+      function checkActiveSession() {
+        const user = Auth.getCurrentUser();
+        if (user) {
+          formsWrap.style.display = 'none';
+          alreadyBox.style.display = 'block';
+          document.getElementById('loggedInName').textContent = user.name;
+          document.getElementById('loggedInEmail').textContent = user.email;
+          document.getElementById('loggedInRole').textContent = user.roleLabel || '';
+          const chip = document.getElementById('loggedInPlanChip');
+          const isPrem = user.plan === 'premium';
+          chip.className = 'plan-chip ' + (isPrem ? 'plan-chip--premium' : 'plan-chip--free');
+          chip.textContent = isPrem ? '★ FINFLOW PARTNER' : 'GÓI FREE';
+        } else {
+          alreadyBox.style.display = 'none';
+          formsWrap.style.display = 'block';
+        }
+      }
+
+      document.getElementById('logoutFromLoginBtn').addEventListener('click', () => {
+        Auth.logout();
+        window.location.href = 'index.html';
+      });
+
+      function switchTab(mode) {
+        const isReg = mode === 'register';
+        tabLogin.classList.toggle('is-active', !isReg);
+        tabRegister.classList.toggle('is-active', isReg);
+        tabLogin.setAttribute('aria-selected', String(!isReg));
+        tabRegister.setAttribute('aria-selected', String(isReg));
+        loginForm.style.display = isReg ? 'none' : 'block';
+        registerForm.style.display = isReg ? 'block' : 'none';
+      }
+
+      tabLogin.addEventListener('click', () => switchTab('login'));
+      tabRegister.addEventListener('click', () => switchTab('register'));
+
+      if (new URLSearchParams(window.location.search).get('tab') === 'register') {
+        switchTab('register');
+      }
+
+      // Show/Hide password toggles
+      document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.togglePass);
+          if (!input) return;
+          const hidden = input.type === 'password';
+          input.type = hidden ? 'text' : 'password';
+          btn.textContent = hidden ? 'Ẩn' : 'Hiện';
+        });
+      });
+
+      // Manual Login
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPassword').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          loginError.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
+          loginError.style.display = 'block';
+          return;
+        }
+        if (!pass) {
+          loginError.textContent = 'Vui lòng nhập mật khẩu.';
+          loginError.style.display = 'block';
+          return;
+        }
+        const res = Auth.login(email, pass);
+        if (!res.ok) {
+          loginError.textContent = res.message;
+          loginError.style.display = 'block';
+          return;
+        }
+        window.location.href = 'home.html';
+      });
+
+      // Manual Register
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const incomeType = document.getElementById('regIncomeType').value;
+
+        if (name.length < 2) {
+          regError.textContent = 'Vui lòng nhập họ và tên hợp lệ.';
+          regError.style.display = 'block';
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          regError.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
+          regError.style.display = 'block';
+          return;
+        }
+        if (password.length < 6) {
+          regError.textContent = 'Mật khẩu cần tối thiểu 6 ký tự.';
+          regError.style.display = 'block';
+          return;
+        }
+
+        const res = Auth.register({ name, email, password, incomeType });
+        if (!res.ok) {
+          regError.textContent = res.message;
+          regError.style.display = 'block';
+          return;
+        }
+        window.location.href = 'home.html';
+      });
+
+      checkActiveSession();
+    })();
+  </script>
+</body>
+</html>
