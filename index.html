@@ -51,7 +51,7 @@
         <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:460px; top:6%; right:-90px;" aria-hidden="true" />
         <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle" style="width:62px; top:16%; left:44%;" aria-hidden="true" />
         <img src="assets/icons/star-sparkle.svg" alt="" class="bg-sparkle bg-sparkle--slow" style="width:46px; top:62%; right:6%;" aria-hidden="true" />
-        <div class="container">
+        <div class="container hero-main-container">
           <div class="hero-grid">
             <div class="hero-content">
               <h1 class="hero-title">Hiểu dòng tiền,<br /><span class="hero-title-accent">vững chi tiêu.</span></h1>
@@ -66,19 +66,6 @@
                 </a>
                 <a href="#pricing" class="btn btn-outline">Khám phá gói dịch vụ</a>
               </div>
-
-              <!-- 3 Floating 3D Icons (icon1, icon2, icon3) aligned to Screen 1 -->
-              <div class="hero-float-row" aria-hidden="true">
-                <div class="hero-float-item hero-float-item--shield">
-                  <img src="assets/icons/icon1.png" alt="" width="201" height="177" />
-                </div>
-                <div class="hero-float-item hero-float-item--coin">
-                  <img src="assets/icons/icon2.png" alt="" width="249" height="167" />
-                </div>
-                <div class="hero-float-item hero-float-item--chart">
-                  <img src="assets/icons/icon3.png" alt="" width="214" height="127" />
-                </div>
-              </div>
             </div>
 
             <div class="hero-visual">
@@ -87,32 +74,50 @@
           </div>
         </div>
 
-        <!-- Soft Hero Wave Glow + Lightweight Vector Accent Ribbon -->
-        <div class="wave-band wave-band--hero" aria-hidden="true">
-          <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:-6%; bottom:-20%;" />
-          <img src="assets/images/wave image.png" alt="" class="wave-img-layer wave-img-layer--silk wave-img-layer--flip" style="left:-4%; bottom:-8%;" />
+        <!-- Shared relative wrapper anchoring the blue wave & 3 glowing 3D icons together -->
+        <div class="hero-wave-stage">
+          <div class="wave-band wave-band--hero" aria-hidden="true">
+            <img src="assets/images/wave image3.png" alt="" class="wave-img-layer wave-img-layer--mist" style="left:-6%; bottom:-20%;" />
+            <img src="assets/images/wave image.png" alt="" class="wave-img-layer wave-img-layer--silk wave-img-layer--flip" style="left:-4%; bottom:-8%;" />
+          </div>
+          <div class="aurora-wave aurora-wave--hero" aria-hidden="true">
+            <svg class="aurora-svg" viewBox="0 0 1440 260" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="idxHeroG1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366F1" stop-opacity="0.65"/>
+                  <stop offset="50%" stop-color="#2563EB" stop-opacity="0.58"/>
+                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.68"/>
+                </linearGradient>
+                <linearGradient id="idxHeroG2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.4"/>
+                  <stop offset="52%" stop-color="#6366F1" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#2563EB" stop-opacity="0.44"/>
+                </linearGradient>
+              </defs>
+              <path class="wave-path wave-path--back" fill="url(#idxHeroG2)" d="M0,120 C240,48 500,198 780,115 C1060,30 1260,152 1440,95 L1440,260 L0,260 Z"/>
+              <path class="wave-path wave-path--mid" fill="url(#idxHeroG1)" d="M0,162 C280,96 540,218 840,145 C1120,72 1280,180 1440,128 L1440,260 L0,260 Z"/>
+              <path class="wave-stroke wave-stroke--violet" stroke="url(#idxHeroG2)" d="M0,120 C240,48 500,198 780,115 C1060,30 1260,152 1440,95"/>
+              <path class="wave-stroke" stroke="url(#idxHeroG1)" d="M0,162 C280,96 540,218 840,145 C1120,72 1280,180 1440,128"/>
+            </svg>
+          </div>
+
+          <!-- 3 Floating 3D Icons (icon1, icon2, icon3) anchored directly to the wave curve -->
+          <div class="container hero-float-anchor" aria-hidden="true">
+            <div class="hero-float-row">
+              <div class="hero-float-item hero-float-item--shield">
+                <img src="assets/icons/icon1.png" alt="" width="201" height="177" />
+              </div>
+              <div class="hero-float-item hero-float-item--coin">
+                <img src="assets/icons/icon2.png" alt="" width="249" height="167" />
+              </div>
+              <div class="hero-float-item hero-float-item--chart">
+                <img src="assets/icons/icon3.png" alt="" width="214" height="127" />
+              </div>
+            </div>
+          </div>
+
+          <a href="#why-finflow" class="scroll-cue">Khám phá thêm ↓</a>
         </div>
-        <div class="aurora-wave aurora-wave--hero" aria-hidden="true">
-          <svg class="aurora-svg" viewBox="0 0 1440 260" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="idxHeroG1" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.65"/>
-                <stop offset="50%" stop-color="#2563EB" stop-opacity="0.58"/>
-                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.68"/>
-              </linearGradient>
-              <linearGradient id="idxHeroG2" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.4"/>
-                <stop offset="52%" stop-color="#6366F1" stop-opacity="0.5"/>
-                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.44"/>
-              </linearGradient>
-            </defs>
-            <path class="wave-path wave-path--back" fill="url(#idxHeroG2)" d="M0,120 C240,48 500,198 780,115 C1060,30 1260,152 1440,95 L1440,260 L0,260 Z"/>
-            <path class="wave-path wave-path--mid" fill="url(#idxHeroG1)" d="M0,162 C280,96 540,218 840,145 C1120,72 1280,180 1440,128 L1440,260 L0,260 Z"/>
-            <path class="wave-stroke wave-stroke--violet" stroke="url(#idxHeroG2)" d="M0,120 C240,48 500,198 780,115 C1060,30 1260,152 1440,95"/>
-            <path class="wave-stroke" stroke="url(#idxHeroG1)" d="M0,162 C280,96 540,218 840,145 C1120,72 1280,180 1440,128"/>
-          </svg>
-        </div>
-        <a href="#why-finflow" class="scroll-cue">Khám phá thêm ↓</a>
       </section>
 
       <!-- WHY FINFLOW SECTION (Matching Screen 1) -->
