@@ -12,10 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- CSS -->
+  <!-- CSS & Theme Boot -->
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/light-mode.css" />
 </head>
 <body>
   <div class="page-shell">
@@ -99,6 +101,75 @@
               <path class="wave-stroke wave-stroke--violet" stroke="url(#idxHeroG2)" d="M0,120 C240,48 500,198 780,115 C1060,30 1260,152 1440,95"/>
               <path class="wave-stroke" stroke="url(#idxHeroG1)" d="M0,162 C280,96 540,218 840,145 C1120,72 1280,180 1440,128"/>
             </svg>
+            <!-- Light Mode Layered Flowing Silk Ribbon Wave (3 translucent filled layers + 2 crisp edge highlights) -->
+            <svg class="wave-light-svg" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <!-- Soft bottom & side fade mask so ribbons dissolve seamlessly into Light Mode canvas -->
+                <linearGradient id="idxLightMaskV" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+                  <stop offset="68%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+                  <stop offset="90%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                </linearGradient>
+                <mask id="idxHeroLightFade">
+                  <rect x="0" y="0" width="1440" height="260" fill="url(#idxLightMaskV)"/>
+                </mask>
+
+                <!-- Fill Gradients (Airy Sky Blue -> Cyan -> Soft Indigo) -->
+                <linearGradient id="idxLightFillBack" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366F1" stop-opacity="0.06"/>
+                  <stop offset="28%" stop-color="#3B82F6" stop-opacity="0.14"/>
+                  <stop offset="62%" stop-color="#0EA5E9" stop-opacity="0.17"/>
+                  <stop offset="100%" stop-color="#6366F1" stop-opacity="0.08"/>
+                </linearGradient>
+                <linearGradient id="idxLightFillMid" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.08"/>
+                  <stop offset="32%" stop-color="#0EA5E9" stop-opacity="0.21"/>
+                  <stop offset="68%" stop-color="#6366F1" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.07"/>
+                </linearGradient>
+                <linearGradient id="idxLightFillFront" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366F1" stop-opacity="0.05"/>
+                  <stop offset="22%" stop-color="#3B82F6" stop-opacity="0.22"/>
+                  <stop offset="52%" stop-color="#0EA5E9" stop-opacity="0.24"/>
+                  <stop offset="80%" stop-color="#6366F1" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.05"/>
+                </linearGradient>
+
+                <!-- Delicate Crest Highlight Strokes -->
+                <linearGradient id="idxHeroLightMain" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.05"/>
+                  <stop offset="14%" stop-color="#3B82F6" stop-opacity="0.52"/>
+                  <stop offset="40%" stop-color="#0EA5E9" stop-opacity="0.62"/>
+                  <stop offset="68%" stop-color="#6366F1" stop-opacity="0.48"/>
+                  <stop offset="92%" stop-color="#3B82F6" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.04"/>
+                </linearGradient>
+                <linearGradient id="idxHeroLightSub" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366F1" stop-opacity="0.04"/>
+                  <stop offset="20%" stop-color="#6366F1" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#0EA5E9" stop-opacity="0.4"/>
+                  <stop offset="86%" stop-color="#3B82F6" stop-opacity="0.26"/>
+                  <stop offset="100%" stop-color="#6366F1" stop-opacity="0.04"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 3 Layered Flowing Silk Ribbons (masked for seamless bottom dissolve) -->
+              <g mask="url(#idxHeroLightFade)">
+                <path class="wave-light-fill-back" fill="url(#idxLightFillBack)"
+                  d="M 0,108 C 230,52 465,184 765,128 C 1035,78 1245,146 1440,98 L 1440,260 L 0,260 Z"/>
+                <path class="wave-light-fill-mid" fill="url(#idxLightFillMid)"
+                  d="M 0,142 C 215,156 380,206 615,180 C 865,152 1045,82 1265,116 C 1348,129 1402,144 1440,148 L 1440,260 L 0,260 Z"/>
+                <path class="wave-light-fill-front" fill="url(#idxLightFillFront)"
+                  d="M 0,118 C 195,128 355,190 570,184 C 815,178 1005,108 1220,122 C 1320,129 1390,142 1440,146 L 1440,224 C 1355,212 1265,198 1155,200 C 935,204 775,248 540,236 C 330,224 180,176 0,168 Z"/>
+              </g>
+
+              <!-- 2 Fine Luminous Ribbon Edge Highlights -->
+              <path class="wave-light-sub" fill="none" stroke="url(#idxHeroLightSub)" stroke-width="1.2" vector-effect="non-scaling-stroke"
+                d="M 0,108 C 230,52 465,184 765,128 C 1035,78 1245,146 1440,98"/>
+              <path class="wave-light-main" fill="none" stroke="url(#idxHeroLightMain)" stroke-width="1.7" stroke-linecap="round" vector-effect="non-scaling-stroke"
+                d="M 0,118 C 195,128 355,190 570,184 C 815,178 1005,108 1220,122 C 1320,129 1390,142 1440,146"/>
+            </svg>
           </div>
 
           <!-- 3 Floating 3D Icons (icon1, icon2, icon3) anchored directly to the wave curve -->
@@ -179,7 +250,7 @@
         <img src="assets/images/wave image.png" alt="" class="wave-img-layer wave-img-layer--silk" style="left:-2%; top:8%;" />
       </div>
 
-      <!-- HOW FINFLOW HELPS SECTION (01–04 Uniform: Text Left, Illustration Right) -->
+      <!-- HOW FINFLOW HELPS SECTION (01–04 Uniform: Illustration Left, Text Right) -->
       <section class="section" id="features" style="overflow:hidden;">
         <img src="assets/images/wave image3.png" alt="" class="section-wave-mist" style="width:940px; bottom:6%; left:-16%;" aria-hidden="true" />
         <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:390px; top:42%; right:-110px;" aria-hidden="true" />
@@ -196,55 +267,55 @@
           </div>
 
           <div class="features-stack">
-            <!-- Feature 01 -->
+            <!-- Feature 01 (Full UI Stylized Frame) -->
             <div class="feature-row">
+              <div class="feature-media">
+                <img src="assets/images/feature-01-overview.png" alt="Minh họa toàn cảnh Dashboard FinFlow kèm thẻ nổi bật dòng tiền ròng và tỷ lệ tiết kiệm" width="1600" height="1200" loading="lazy" />
+              </div>
               <div class="feature-content">
                 <h3 class="feature-heading">01 / Nhìn rõ bức tranh tài chính của bạn</h3>
                 <p class="feature-text">
                   Theo dõi tổng quan thu nhập, chi tiêu và số dư trên cùng một giao diện để nắm bắt tình hình tài chính hiện tại. Thông qua các số liệu và biểu đồ trực quan, bạn có thể hiểu rõ cơ cấu nguồn thu, cách phân bổ chi tiêu và đánh giá khả năng cân đối tài chính của bản thân.
                 </p>
               </div>
-              <div class="feature-media">
-                <img src="assets/images/image5.png" alt="Giao diện tổng quan thu nhập, chi tiêu và số dư" width="788" height="590" />
-              </div>
             </div>
 
-            <!-- Feature 02 -->
+            <!-- Feature 02 (Close-up Layered Showcase) -->
             <div class="feature-row">
+              <div class="feature-media">
+                <img src="assets/images/feature-02-income-flow.png" alt="Cắt cận biểu đồ nhịp dòng tiền 6 tháng và thẻ phân tách độ ổn định nguồn thu trên FinFlow" width="1600" height="1200" loading="lazy" />
+              </div>
               <div class="feature-content">
                 <h3 class="feature-heading">02 / Hiểu sự thay đổi của dòng tiền</h3>
                 <p class="feature-text">
                   Không chỉ nhìn vào những con số hiện tại, FinFlow giúp bạn theo dõi sự biến động của thu nhập và các nguồn tiền theo thời gian. Nhờ đó, bạn có thể nhận biết xu hướng tăng giảm, xác định những nguồn thu có ảnh hưởng lớn đến tài chính và hiểu rõ hơn về mức độ ổn định của dòng tiền.
                 </p>
               </div>
-              <div class="feature-media">
-                <img src="assets/images/image6.png" alt="Biểu đồ theo dõi sự thay đổi và biến động dòng tiền" width="788" height="590" />
-              </div>
             </div>
 
-            <!-- Feature 03 -->
+            <!-- Feature 03 (Close-up Layered Showcase) -->
             <div class="feature-row">
+              <div class="feature-media">
+                <img src="assets/images/feature-03-forecast.png" alt="Cắt cận biểu đồ dự báo dòng tiền Cash Flow Forecast và thanh trượt mô phỏng kịch bản What-if trên FinFlow" width="1600" height="1200" loading="lazy" />
+              </div>
               <div class="feature-content">
                 <h3 class="feature-heading">03 / Chủ động trước những thay đổi phía trước</h3>
                 <p class="feature-text">
                   Dựa trên dữ liệu tài chính đã ghi nhận, bạn có thể theo dõi xu hướng dòng tiền và tham khảo những dự báo về tình hình tài chính trong tương lai. Điều này giúp bạn chuẩn bị tốt hơn trước những biến động có thể xảy ra, cân nhắc các khoản chi lớn và đưa ra quyết định phù hợp với khả năng tài chính của mình.
                 </p>
               </div>
-              <div class="feature-media">
-                <img src="assets/images/image7.png" alt="Giao diện dự báo dòng tiền Cash Flow Forecast" width="788" height="590" />
-              </div>
             </div>
 
-            <!-- Feature 04 -->
+            <!-- Feature 04 (Close-up Layered Showcase) -->
             <div class="feature-row">
+              <div class="feature-media">
+                <img src="assets/images/feature-04-goals.png" alt="Cắt cận thẻ mục tiêu tiết kiệm kèm dự báo thời điểm cán đích và thanh kiểm soát ngân sách trên FinFlow" width="1600" height="1200" loading="lazy" />
+              </div>
               <div class="feature-content">
                 <h3 class="feature-heading">04 / Biến mục tiêu tài chính thành kế hoạch cụ thể</h3>
                 <p class="feature-text">
                   Từ những mục tiêu như mua sắm, học tập hay xây dựng khoản tiết kiệm dự phòng, bạn có thể xác định số tiền cần đạt được và theo dõi tiến độ thực hiện. Việc kết hợp mục tiêu với tình hình dòng tiền hiện tại giúp bạn chủ động phân bổ nguồn lực, điều chỉnh kế hoạch khi cần thiết và từng bước tiến gần hơn đến những dự định của mình.
                 </p>
-              </div>
-              <div class="feature-media">
-                <img src="assets/images/image8.png" alt="Giao diện quản lý mục tiêu tiết kiệm tài chính" width="788" height="590" />
               </div>
             </div>
           </div>
@@ -268,56 +339,106 @@
             <h2 class="section-title">Khám phá gói dịch vụ của chúng tôi</h2>
           </div>
 
-          <div class="pricing-card">
-            <img src="assets/icons/Logo1.png" alt="Biểu tượng FinFlow" class="pricing-logo" />
-            <h3 class="pricing-name gradient-text">FinFlow Partner</h3>
-            <p class="pricing-tagline">Làm chủ dòng tiền, chủ động tương lai tài chính</p>
+          <div class="pricing-grid">
+            <!-- Free Plan Card -->
+            <article class="pricing-card pricing-card--free">
+              <span class="pricing-tier-badge pricing-tier-badge--free">Cơ bản</span>
+              <img src="assets/icons/Logo1.png" alt="Biểu tượng FinFlow" class="pricing-logo" />
+              <h3 class="pricing-name pricing-name--free">FinFlow Free</h3>
+              <p class="pricing-tagline">Dành cho người dùng mới bắt đầu ghi chép, quản lý thu/chi và theo dõi tài chính cá nhân cơ bản</p>
 
-            <div class="pricing-price">
-              <span class="pricing-amount">49.000đ</span>
-              <span class="pricing-period">/ tháng</span>
-            </div>
-            <p class="pricing-trial">Dùng thử miễn phí trong 7 ngày đầu tiên</p>
+              <div class="pricing-price">
+                <span class="pricing-amount pricing-amount--free">0đ</span>
+                <span class="pricing-period">/ Miễn phí trọn đời</span>
+              </div>
+              <p class="pricing-trial pricing-trial--free">Không cần thẻ thanh toán · Bắt đầu ngay</p>
 
-            <ul class="pricing-list">
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Ghi nhận, quản lý thu nhập, chi tiêu thủ công</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Theo dõi tổng quan và phân tích dòng tiền</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Đánh giá mức độ ổn định của các nguồn thu</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Dự báo thu nhập, chi tiêu và số dư tương lai</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Mô phỏng các kịch bản biến động tài chính</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Cảnh báo nguy cơ thiếu hụt dòng tiền</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Biểu đồ thu nhập, chi tiêu theo thời gian</span>
-              </li>
-              <li>
-                <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Thiết lập mục tiêu tiết kiệm</span>
-              </li>
-            </ul>
+              <ul class="pricing-list">
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Ghi nhận &amp; quản lý thu/chi thủ công không giới hạn giao dịch</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Quản lý tối đa 2 tài khoản / ví (tiền mặt, ngân hàng, ví điện tử)</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Theo dõi tối đa 2 nguồn thu nhập &amp; đánh dấu giao dịch định kỳ</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Thiết lập tối đa 2 ngân sách chi tiêu theo danh mục</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Dashboard tổng quan &amp; biểu đồ thu/chi cơ bản theo tháng, năm</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Tạo và theo dõi tiến độ mục tiêu tiết kiệm cá nhân</span>
+                </li>
+              </ul>
 
-            <a href="login.html?tab=register" class="btn btn-primary btn-block">
-              Đăng ký để sử dụng miễn phí ngay hôm nay
-            </a>
-            <p class="pricing-footnote">Sau thời gian dùng thử, người dùng trả 49.000đ/tháng để tiếp tục sử dụng.</p>
+              <div class="pricing-card-foot">
+                <a href="login.html?tab=register" class="btn btn-outline btn-block">
+                  Bắt đầu miễn phí
+                </a>
+                <p class="pricing-footnote">Miễn phí trọn đời, nâng cấp FinFlow Partner bất cứ lúc nào.</p>
+              </div>
+            </article>
+
+            <!-- Partner / Premium Plan Card -->
+            <article class="pricing-card pricing-card--partner">
+              <span class="pricing-tier-badge pricing-tier-badge--partner">★ Phổ biến nhất</span>
+              <img src="assets/icons/Logo1.png" alt="Biểu tượng FinFlow" class="pricing-logo" />
+              <h3 class="pricing-name gradient-text">FinFlow Partner</h3>
+              <p class="pricing-tagline">Làm chủ dòng tiền, chủ động tương lai tài chính</p>
+
+              <div class="pricing-price">
+                <span class="pricing-amount">49.000đ</span>
+                <span class="pricing-period">/ tháng</span>
+              </div>
+              <p class="pricing-trial">Dùng thử miễn phí trong 7 ngày đầu tiên</p>
+
+              <ul class="pricing-list">
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Ghi nhận, quản lý thu nhập, chi tiêu, ví &amp; ngân sách không giới hạn</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Theo dõi tổng quan, chấm điểm Financial Health Score (0–100) &amp; Insight</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Đánh giá mức độ ổn định &amp; biến động của các nguồn thu</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Dự báo dòng tiền &amp; số dư tương lai (30 / 60 / 90 ngày)</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Mô phỏng kịch bản What-if &amp; cảnh báo nguy cơ thiếu hụt dòng tiền</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Freelancer Studio: quản lý khách hàng, dự án, lợi nhuận &amp; công nợ</span>
+                </li>
+                <li>
+                  <svg class="pricing-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10.2L8.8 12.5L13.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Dự báo thời điểm đạt mục tiêu tiết kiệm &amp; xuất báo cáo CSV / PDF</span>
+                </li>
+              </ul>
+
+              <div class="pricing-card-foot">
+                <a href="login.html?tab=register" class="btn btn-primary btn-block">
+                  Đăng ký dùng thử 7 ngày miễn phí
+                </a>
+                <p class="pricing-footnote">Sau thời gian dùng thử, người dùng trả 49.000đ/tháng để tiếp tục sử dụng.</p>
+              </div>
+            </article>
           </div>
 
           <div class="text-center">

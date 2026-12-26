@@ -123,6 +123,22 @@
         { month: 'T11', income: 16400000, expense: 10200000 },
         { month: 'T12', income: 16800000, expense: 9430000 }
       ],
+      monthlyHistoryByYear: {
+        2025: [
+          { month: 'T1', income: 13800000, expense: 10900000 },
+          { month: 'T2', income: 15400000, expense: 12600000 },
+          { month: 'T3', income: 14100000, expense: 10400000 },
+          { month: 'T4', income: 14400000, expense: 10800000 },
+          { month: 'T5', income: 14600000, expense: 11200000 },
+          { month: 'T6', income: 14200000, expense: 10700000 },
+          { month: 'T7', income: 14900000, expense: 11100000 },
+          { month: 'T8', income: 14700000, expense: 11400000 },
+          { month: 'T9', income: 15100000, expense: 10900000 },
+          { month: 'T10', income: 15500000, expense: 11200000 },
+          { month: 'T11', income: 15000000, expense: 10500000 },
+          { month: 'T12', income: 15800000, expense: 11300000 }
+        ]
+      },
       safetyFloor: 5000000,
       clients: [],
       projects: [],
@@ -254,6 +270,22 @@
         { month: 'T11', income: 33600000, expense: 17500000 },
         { month: 'T12', income: 35200000, expense: 15660000 }
       ],
+      monthlyHistoryByYear: {
+        2025: [
+          { month: 'T1', income: 24200000, expense: 14800000 },
+          { month: 'T2', income: 28600000, expense: 16900000 },
+          { month: 'T3', income: 23500000, expense: 14500000 },
+          { month: 'T4', income: 30400000, expense: 15600000 },
+          { month: 'T5', income: 27800000, expense: 15200000 },
+          { month: 'T6', income: 29900000, expense: 15900000 },
+          { month: 'T7', income: 26400000, expense: 14900000 },
+          { month: 'T8', income: 32800000, expense: 16400000 },
+          { month: 'T9', income: 24900000, expense: 16100000 },
+          { month: 'T10', income: 34500000, expense: 15800000 },
+          { month: 'T11', income: 29200000, expense: 16200000 },
+          { month: 'T12', income: 31800000, expense: 15400000 }
+        ]
+      },
       safetyFloor: 15000000,
       clients: [
         { id: 'c1', name: 'NexTech Solutions', contact: 'linh.tran@nextech.vn', projectsCount: 3, status: 'Đang hợp tác' },
@@ -476,6 +508,16 @@
     d.monthlyHistory = Array.isArray(d.monthlyHistory) && d.monthlyHistory.length === 12
       ? d.monthlyHistory
       : createFreeSampleData().monthlyHistory;
+    if (!d.monthlyHistoryByYear || typeof d.monthlyHistoryByYear !== 'object') {
+      d.monthlyHistoryByYear = {
+        2025: d.monthlyHistory.map((h, i) => ({
+          month: h.month,
+          income: Math.round((h.income || 0) * (0.84 + ((i % 3) * 0.03))),
+          expense: Math.round((h.expense || 0) * (0.91 + ((i % 2) * 0.03)))
+        }))
+      };
+    }
+    d.monthlyHistoryByYear['2026'] = d.monthlyHistory;
     d.safetyFloor = Number(d.safetyFloor) || 5000000;
     d.clients = Array.isArray(d.clients) ? d.clients : [];
     d.projects = Array.isArray(d.projects) ? d.projects : [];

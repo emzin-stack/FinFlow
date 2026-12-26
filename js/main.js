@@ -87,8 +87,8 @@
     if (navLinksEl) {
       const appNav = [
         { href: 'home.html', label: 'Tổng quan', match: currentPath === 'home.html' },
-        { href: 'dashboard.html?tab=transactions', label: 'Giao dịch', match: false },
         { href: 'dashboard.html?tab=overview', label: 'Báo cáo', match: false },
+        { href: 'dashboard.html?tab=transactions', label: 'Giao dịch', match: false },
         { href: 'upgrade.html', label: 'Gói dịch vụ', match: currentPath === 'upgrade.html' },
         { href: 'contact.html', label: 'Hỗ trợ', match: currentPath === 'contact.html' }
       ];

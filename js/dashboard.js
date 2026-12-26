@@ -25,7 +25,10 @@
   const validTabs = ['overview', 'transactions', 'wallets', 'budgets', 'forecast', 'freelancer'];
   const requestedTab = urlParams.get('tab');
   let activeTab = validTabs.includes(requestedTab) ? requestedTab : 'overview';
-  let overviewPeriod = '1m'; // '1m' | '3m' | '6m' | '12m'
+  let overviewYear = 2026;
+  let overviewMode = 'month'; // 'month' | 'year'
+  let overviewMonth = 12; // 1..12
+  let barChartHalf = 'h2'; // 'h1' (T1–T6) | 'h2' (T7–T12), synced with top filter
   let forecastDays = 30; // 30 | 60 | 90
 
   // Transactions view filters
@@ -54,7 +57,46 @@
 
   const BASE_WALLET_TYPES = ['Ngân hàng', 'Ví điện tử', 'Tiền mặt'];
 
-  const DONUT_COLORS = ['#38BDF8', '#6366F1', '#22C55E', '#F59E0B', '#EC4899', '#14B8A6', '#A78BFA', '#FB7185', '#2DD4BF'];
+  const DONUT_COLORS = ['#38BDF8', '#8B5CF6', '#10B981', '#F59E0B', '#F43F5E', '#EC4899', '#14B8A6', '#60A5FA', '#A78BFA'];
+
+  const DASH_ICONS = {
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M16 12h5.5"/><circle cx="16.5" cy="12" r="1" fill="currentColor"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 9v8H9"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9L12 3z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>',
+    pie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9h9z"/><path d="M21 12a9 9 0 0 0-9-9v9h9z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.2v5.4c0 4.6-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.8-7.5-9.4V6.2L12 3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M17 14l-5 5-5-5"/></svg>',
+    pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
+    budget: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 10h10M7 14h6"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#0B112B"/><circle cx="15" cy="12" r="2" fill="#0B112B"/><circle cx="11" cy="17" r="2" fill="#0B112B"/></svg>',
+    invoice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 19a5 5 0 0 1 5-4.5"/></svg>'
+  };
+
+  function secTitle(title, sub, accent = 'blue', iconKey = 'chart') {
+    const mod = accent === 'blue' ? '' : ` dash-title-group--${accent}`;
+    return `
+      <div class="dash-title-group${mod}">
+        <span class="dash-sec-icon dash-sec-icon--${accent}" aria-hidden="true">${DASH_ICONS[iconKey] || DASH_ICONS.chart}</span>
+        <div>
+          <h2 class="dash-panel-title">${title}</h2>
+          <p class="dash-panel-sub">${sub}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function getWalletBadgeClass(type) {
+    const t = String(type || '').toLowerCase();
+    if (t.includes('ví điện tử') || t.includes('momo') || t.includes('zalo')) return 'badge--ewallet';
+    if (t.includes('tiền mặt')) return 'badge--cash';
+    return 'badge--stable';
+  }
 
   const FREE_LIMITS = {
     wallets: 2,
@@ -167,6 +209,54 @@
     return (tx.date || '').slice(0, 7); // YYYY-MM
   }
 
+  function fmtPct(v) {
+    const num = Number(v) || 0;
+    return Number.isInteger(num) ? String(num) : num.toFixed(1);
+  }
+
+  function getAvailableYears() {
+    const years = new Set();
+    const byYear = userData.monthlyHistoryByYear || {};
+    Object.keys(byYear).forEach((y) => {
+      const yr = parseInt(y, 10);
+      const arr = byYear[y];
+      if (yr && Array.isArray(arr) && arr.some((h) => Number(h.income) > 0 || Number(h.expense) > 0)) {
+        years.add(yr);
+      }
+    });
+    userData.transactions.forEach((t) => {
+      const yr = parseInt((t.date || '').slice(0, 4), 10);
+      if (yr) years.add(yr);
+    });
+    if (years.size === 0) years.add(2026);
+    return Array.from(years).sort((a, b) => b - a);
+  }
+
+  function getYearHistory(year) {
+    const byYear = userData.monthlyHistoryByYear || {};
+    const base =
+      Array.isArray(byYear[year]) && byYear[year].length === 12
+        ? byYear[year]
+        : year === 2026 && Array.isArray(userData.monthlyHistory) && userData.monthlyHistory.length === 12
+        ? userData.monthlyHistory
+        : Array.from({ length: 12 }, (_, idx) => ({ month: `T${idx + 1}`, income: 0, expense: 0 }));
+
+    return base.map((item, idx) => {
+      const ym = `${year}-${String(idx + 1).padStart(2, '0')}`;
+      const mTx = userData.transactions.filter((t) => getMonthFromTx(t) === ym);
+      if (mTx.length > 0) {
+        const income = mTx.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const expense = mTx.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { ...item, income, expense };
+      }
+      return { ...item };
+    });
+  }
+
+  function getPeriodLabel() {
+    return overviewMode === 'year' ? `Cả năm ${overviewYear}` : `Tháng ${overviewMonth}/${overviewYear}`;
+  }
+
   function computeDecTotals() {
     const decTx = userData.transactions.filter((t) => getMonthFromTx(t) === '2026-12');
     const income = decTx.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -174,42 +264,98 @@
     return { income, expense, tx: decTx };
   }
 
-  function getSyncedHistory() {
-    const dec = computeDecTotals();
-    return userData.monthlyHistory.map((item, idx) =>
-      idx === userData.monthlyHistory.length - 1
-        ? { ...item, income: dec.income, expense: dec.expense }
-        : item
-    );
+  function distributeByTemplate(totalAmount, templateMap, seed) {
+    const entries = Object.entries(templateMap).filter(([, v]) => v > 0);
+    if (totalAmount <= 0 || entries.length === 0) return {};
+    const weighted = entries.map(([k, v], i) => {
+      const jitter = 0.88 + (((seed * 7 + i * 13) % 25) / 100);
+      return [k, v * jitter];
+    });
+    const sumW = weighted.reduce((s, [, w]) => s + w, 0) || 1;
+    const result = {};
+    let allocated = 0;
+    weighted.forEach(([k, w], idx) => {
+      const val =
+        idx === weighted.length - 1
+          ? Math.max(0, totalAmount - allocated)
+          : Math.round((totalAmount * (w / sumW)) / 10000) * 10000;
+      allocated += val;
+      if (val > 0) result[k] = val;
+    });
+    return result;
   }
 
   function computeMetrics() {
+    const availYears = getAvailableYears();
+    if (!availYears.includes(overviewYear)) overviewYear = availYears[0];
+
     const totalBalance = userData.wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
-    const history = getSyncedHistory();
+    const history = getYearHistory(overviewYear);
     const dec = computeDecTotals();
-    const prevMonth = history[history.length - 2] || { income: dec.income, expense: dec.expense };
+    const h2026 = getYearHistory(2026);
+    const prevMonth = h2026[10] || { income: dec.income, expense: dec.expense };
 
-    const periodCount = overviewPeriod === '1m' ? 1 : overviewPeriod === '3m' ? 3 : overviewPeriod === '6m' ? 6 : 12;
-    const periodSlice = history.slice(-periodCount);
+    const periodSlice =
+      overviewMode === 'year'
+        ? history
+        : [history[Math.max(0, Math.min(11, overviewMonth - 1))] || { month: `T${overviewMonth}`, income: 0, expense: 0 }];
 
-    const periodIncome = periodSlice.reduce((s, h) => s + h.income, 0);
-    const periodExpense = periodSlice.reduce((s, h) => s + h.expense, 0);
+    const periodIncome = periodSlice.reduce((s, h) => s + Number(h.income || 0), 0);
+    const periodExpense = periodSlice.reduce((s, h) => s + Number(h.expense || 0), 0);
     const netFlow = periodIncome - periodExpense;
     const savingsRate = periodIncome > 0 ? Math.max(0, Math.round((netFlow / periodIncome) * 100)) : 0;
 
-    // Expense breakdown by category from actual transactions matching period
-    let txPool = userData.transactions;
-    if (overviewPeriod === '1m') txPool = txPool.filter((t) => getMonthFromTx(t) === '2026-12');
-    else if (overviewPeriod === '3m') txPool = txPool.filter((t) => ['2026-10', '2026-11', '2026-12'].includes(getMonthFromTx(t)));
-
-    const expenseByCat = {};
-    txPool
+    // Baseline templates from actual recorded transactions / income sources
+    const baseExpTemplate = {};
+    userData.transactions
       .filter((t) => t.type === 'expense')
       .forEach((t) => {
-        expenseByCat[t.category] = (expenseByCat[t.category] || 0) + Number(t.amount || 0);
+        baseExpTemplate[t.category] = (baseExpTemplate[t.category] || 0) + Number(t.amount || 0);
       });
+    const baseIncTemplate = {};
+    userData.incomeSources.forEach((src) => {
+      baseIncTemplate[src.name] = Number(src.monthlyAvg || 0);
+    });
+    if (Object.keys(baseIncTemplate).length === 0) {
+      userData.transactions
+        .filter((t) => t.type === 'income')
+        .forEach((t) => {
+          baseIncTemplate[t.category] = (baseIncTemplate[t.category] || 0) + Number(t.amount || 0);
+        });
+    }
 
-    // December category spending specifically for budgets
+    // Expense & income breakdown matching selected year / month
+    let txPool = [];
+    if (overviewMode === 'month') {
+      const ymKey = `${overviewYear}-${String(overviewMonth).padStart(2, '0')}`;
+      txPool = userData.transactions.filter((t) => getMonthFromTx(t) === ymKey);
+    } else {
+      txPool = userData.transactions.filter((t) => (t.date || '').startsWith(`${overviewYear}-`));
+    }
+
+    let expenseByCat = {};
+    let incByCat = {};
+    if (overviewMode === 'month' && txPool.length > 0) {
+      txPool.forEach((t) => {
+        if (t.type === 'expense') expenseByCat[t.category] = (expenseByCat[t.category] || 0) + Number(t.amount || 0);
+        else incByCat[t.category] = (incByCat[t.category] || 0) + Number(t.amount || 0);
+      });
+    } else {
+      const seed = overviewYear * 13 + (overviewMode === 'year' ? 99 : overviewMonth);
+      expenseByCat = distributeByTemplate(periodExpense, baseExpTemplate, seed);
+      if (overviewMode === 'month' && overviewYear === 2026 && overviewMonth >= 7 && overviewMonth <= 12) {
+        const sIdx = overviewMonth - 7;
+        userData.incomeSources.forEach((src) => {
+          const amt = Number((src.monthlyBreakdown && src.monthlyBreakdown[sIdx]) || 0);
+          if (amt > 0) incByCat[src.name] = amt;
+        });
+      }
+      if (Object.keys(incByCat).length === 0) {
+        incByCat = distributeByTemplate(periodIncome, baseIncTemplate, seed + 5);
+      }
+    }
+
+    // December category spending specifically for Budgets tab
     const decExpenseByCat = {};
     dec.tx
       .filter((t) => t.type === 'expense')
@@ -217,18 +363,40 @@
         decExpenseByCat[t.category] = (decExpenseByCat[t.category] || 0) + Number(t.amount || 0);
       });
 
-    // Income breakdown by category
-    const incByCat = {};
-    txPool
-      .filter((t) => t.type === 'income')
-      .forEach((t) => {
-        incByCat[t.category] = (incByCat[t.category] || 0) + Number(t.amount || 0);
-      });
+    // Dynamic comparison against previous period (month-over-month or year-over-year)
+    let compareLabel = '';
+    let prevPeriodIncome = null;
+    let prevPeriodExpense = null;
+    if (overviewMode === 'month') {
+      if (overviewMonth > 1) {
+        const prevItem = history[overviewMonth - 2];
+        prevPeriodIncome = Number(prevItem?.income || 0);
+        prevPeriodExpense = Number(prevItem?.expense || 0);
+        compareLabel = `Tháng ${overviewMonth - 1}/${overviewYear}`;
+      } else if (availYears.includes(overviewYear - 1)) {
+        const prevYrHist = getYearHistory(overviewYear - 1);
+        const prevItem = prevYrHist[11];
+        prevPeriodIncome = Number(prevItem?.income || 0);
+        prevPeriodExpense = Number(prevItem?.expense || 0);
+        compareLabel = `Tháng 12/${overviewYear - 1}`;
+      }
+    } else if (availYears.includes(overviewYear - 1)) {
+      const prevYrHist = getYearHistory(overviewYear - 1);
+      prevPeriodIncome = prevYrHist.reduce((s, h) => s + Number(h.income || 0), 0);
+      prevPeriodExpense = prevYrHist.reduce((s, h) => s + Number(h.expense || 0), 0);
+      compareLabel = `năm ${overviewYear - 1}`;
+    }
 
-    const incDeltaPct = prevMonth.income > 0 ? Math.round(((dec.income - prevMonth.income) / prevMonth.income) * 100) : 0;
-    const expDeltaPct = prevMonth.expense > 0 ? Math.round(((dec.expense - prevMonth.expense) / prevMonth.expense) * 100) : 0;
+    const incDeltaPct =
+      prevPeriodIncome && prevPeriodIncome > 0
+        ? Math.round(((periodIncome - prevPeriodIncome) / prevPeriodIncome) * 100)
+        : null;
+    const expDeltaPct =
+      prevPeriodExpense && prevPeriodExpense > 0
+        ? Math.round(((periodExpense - prevPeriodExpense) / prevPeriodExpense) * 100)
+        : null;
 
-    // Income stability metrics
+    // Income stability metrics (from live declared income sources)
     const totalAvgIncome = userData.incomeSources.reduce((s, i) => s + Number(i.monthlyAvg || 0), 0) || 1;
     const stableAvg = userData.incomeSources
       .filter((i) => i.type === 'stable')
@@ -236,16 +404,24 @@
     const stableSharePct = Math.round((stableAvg / totalAvgIncome) * 100);
     const variableSharePct = 100 - stableSharePct;
 
-    // Financial Health Score (0–100) from December real data
-    const decNet = dec.income - dec.expense;
-    const decSavingsRate = dec.income > 0 ? Math.max(0, Math.round((decNet / dec.income) * 100)) : 0;
-    const savingsPoints = Math.min(35, Math.round(decSavingsRate * 0.78));
+    // Financial Health Score (0–100) dynamically synced with selected period + live portfolio
+    const savingsPoints = Math.min(35, Math.round(savingsRate * 0.78));
     const stabilityPoints = Math.round(stableSharePct * 0.25);
-    const bufferMonths = dec.expense > 0 ? totalBalance / dec.expense : 3;
+    const monthlyPeriodExpense = overviewMode === 'year' ? periodExpense / 12 : periodExpense;
+    const bufferMonths = monthlyPeriodExpense > 0 ? totalBalance / monthlyPeriodExpense : 3;
     const bufferPoints = Math.min(25, Math.round(bufferMonths * 7.5));
-    const budgetOk = userData.budgets.filter((b) => (decExpenseByCat[b.category] || 0) <= b.limit).length;
+    const budgetScale = overviewMode === 'year' ? 12 : 1;
+    const overBudgets = userData.budgets
+      .map((b) => ({
+        category: b.category,
+        spent: expenseByCat[b.category] || 0,
+        limit: b.limit * budgetScale
+      }))
+      .filter((b) => b.spent > b.limit)
+      .sort((a, b) => (b.spent - b.limit) - (a.spent - a.limit));
+    const budgetOk = userData.budgets.length - overBudgets.length;
     const budgetPoints = userData.budgets.length > 0 ? Math.round((budgetOk / userData.budgets.length) * 15) : 12;
-    const healthScore = Math.max(20, Math.min(98, savingsPoints + stabilityPoints + bufferPoints + budgetPoints));
+    const healthScore = Math.max(0, Math.min(100, savingsPoints + stabilityPoints + bufferPoints + budgetPoints));
 
     return {
       totalBalance,
@@ -257,10 +433,13 @@
       savingsRate,
       incDeltaPct,
       expDeltaPct,
+      compareLabel,
+      overBudgets,
       expenseByCat,
       decExpenseByCat,
       incByCat,
       history,
+      availYears,
       totalAvgIncome,
       stableSharePct,
       variableSharePct,
@@ -276,45 +455,57 @@
   function renderHeaderAndSidebar() {
     const prem = isPremium();
     document.getElementById('dashGreeting').textContent = `Xin chào, ${currentUser.name}`;
-    document.getElementById('dashSubtitle').textContent = `${currentUser.roleLabel} · Dữ liệu lưu trên trình duyệt`;
+    document.getElementById('dashSubtitle').textContent = currentUser.roleLabel;
 
     const badge = document.getElementById('topPlanBadge');
     badge.className = `plan-chip ${prem ? 'plan-chip--premium' : 'plan-chip--free'}`;
     badge.textContent = prem ? '★ FINFLOW PARTNER' : 'GÓI FREE (GIỚI HẠN)';
 
     const topUpgradeBtn = document.getElementById('topUpgradeBtn');
-    topUpgradeBtn.textContent = prem ? 'Thông tin gói Partner' : 'Nâng cấp Partner ★';
+    if (prem) {
+      topUpgradeBtn.style.display = 'none';
+    } else {
+      topUpgradeBtn.style.display = '';
+      topUpgradeBtn.textContent = 'Nâng cấp Partner ★';
+    }
 
     ['tagForecast', 'tagFreelancer'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.className = `dash-nav-tag ${prem ? 'dash-nav-tag--unlocked' : ''}`;
-      el.textContent = prem ? '★ Đã mở' : '🔒 Partner';
+      if (prem) {
+        el.style.display = 'none';
+      } else {
+        el.style.display = '';
+        el.className = 'dash-nav-tag';
+        el.textContent = '🔒 Partner';
+      }
     });
 
     const planBox = document.getElementById('sidebarPlanBox');
-    planBox.className = `dash-plan-box ${prem ? 'dash-plan-box--premium' : ''}`;
-    if (prem) {
-      planBox.innerHTML = `
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
-          <strong style="font-size:0.86rem; color:#7DD3FC;">★ FinFlow Partner</strong>
-          <span style="font-size:0.7rem; color:#86EFAC;">Đang hoạt động</span>
-        </div>
-        <p style="font-size:0.76rem; color:#CBD5E1; line-height:1.45;">
-          Mở khóa đầy đủ 20 chức năng phân tích, dự báo dòng tiền &amp; Freelancer Studio.
-        </p>
-      `;
+    const dismissedFreeBox = sessionStorage.getItem('finflow_hide_free_plan_box') === '1';
+    if (prem || dismissedFreeBox) {
+      planBox.style.display = 'none';
+      planBox.innerHTML = '';
     } else {
+      planBox.style.display = '';
+      planBox.className = 'dash-plan-box';
       planBox.innerHTML = `
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
-          <strong style="font-size:0.86rem;">Gói Free</strong>
-          <span style="font-size:0.7rem; color:#FDE68A;">Giới hạn</span>
+        <button type="button" class="dash-plan-dismiss" id="dismissPlanBoxBtn" aria-label="Ẩn thông báo gói Partner" title="Ẩn tạm thời">✕</button>
+        <div style="display:flex; align-items:center; gap:0.45rem; margin-bottom:0.35rem; padding-right:1.5rem;">
+          <strong style="font-size:0.86rem; color:var(--ink-cyan);">★ FinFlow Partner</strong>
         </div>
         <p style="font-size:0.76rem; color:var(--text-muted); line-height:1.45; margin-bottom:0.65rem;">
           Nâng cấp 49.000đ/tháng để mở dự báo dòng tiền, What-if &amp; Freelancer Studio.
         </p>
         <a href="upgrade.html" class="btn btn-primary btn-sm btn-block" style="padding:0.5rem 0.75rem; font-size:0.78rem;">Nâng cấp ngay ↗</a>
       `;
+      const dismissBtn = document.getElementById('dismissPlanBoxBtn');
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+          sessionStorage.setItem('finflow_hide_free_plan_box', '1');
+          planBox.style.display = 'none';
+        });
+      }
     }
   }
 
@@ -378,36 +569,66 @@
   /* ========================================================================
      VIEW 1: OVERVIEW (Time-Range Filter, Gridlined Bar, Donut, Basic & Health Score)
      ======================================================================== */
-  function renderOverview() {
-    const m = computeMetrics();
-    const prem = isPremium();
-
-    const periodLabelMap = {
-      '1m': 'Tháng 12/2026',
-      '3m': '3 tháng gần nhất',
-      '6m': '6 tháng gần nhất',
-      '12m': 'Cả năm 2026'
-    };
-    const chartCount = overviewPeriod === '12m' ? 12 : overviewPeriod === '3m' ? 3 : 6;
-    const chartSlice = m.history.slice(-chartCount);
+  function buildBarChartPanelInnerHTML(m) {
+    const activeHalf = overviewMode === 'month' ? (overviewMonth <= 6 ? 'h1' : 'h2') : barChartHalf;
+    barChartHalf = activeHalf;
+    const chartSlice = activeHalf === 'h1' ? m.history.slice(0, 6) : m.history.slice(6, 12);
     const maxBarVal = Math.max(...chartSlice.flatMap((h) => [h.income, h.expense]), 1000000);
     const niceMax = Math.ceil(maxBarVal / 5000000) * 5000000;
+    const halfLabel = activeHalf === 'h1' ? `T1 – T6/${overviewYear}` : `T7 – T12/${overviewYear}`;
 
     const barsHTML = chartSlice
-      .map((h) => {
+      .map((h, idx) => {
         const incH = Math.max(4, Math.round((h.income / niceMax) * 100));
         const expH = Math.max(4, Math.round((h.expense / niceMax) * 100));
+        const monthNum = parseInt(String(h.month).replace(/\D/g, ''), 10) || (activeHalf === 'h1' ? idx + 1 : idx + 7);
         return `
-          <div class="bar-group" title="${h.month}: Thu ${formatVND(h.income)} | Chi ${formatVND(h.expense)}">
+          <div class="bar-group" data-bar-idx="${idx}" data-bar-month="${monthNum}" tabindex="0" role="button" aria-label="Xem chi tiết Thu Chi Tháng ${monthNum}/${overviewYear}">
             <div class="bar-pair">
               <div class="bar-col bar-col--income" style="height:${incH}%"></div>
               <div class="bar-col bar-col--expense" style="height:${expH}%"></div>
             </div>
-            <span class="bar-label">${h.month}</span>
+            <span class="bar-label">${monthNum}/${overviewYear}</span>
           </div>
         `;
       })
       .join('');
+
+    const halfControlHTML =
+      overviewMode === 'year'
+        ? `<button type="button" class="chart-half-pill chart-half-pill--toggle" id="toggleBarHalfBtn" title="Bấm để chuyển sang ${activeHalf === 'h1' ? `T7 – T12/${overviewYear}` : `T1 – T6/${overviewYear}`}">${halfLabel} <span class="chart-half-pill-icon" aria-hidden="true">⇄</span></button>`
+        : `<span class="chart-half-pill" title="Tự động đồng bộ theo tháng đang chọn">${halfLabel}</span>`;
+
+    return `
+      <div class="dash-panel-head bar-panel-head">
+        ${secTitle('Xu hướng Thu nhập &amp; Chi tiêu', 'Di chuột để xem nhanh · bấm vào từng tháng để xem chi tiết', 'emerald', 'chart')}
+        ${halfControlHTML}
+      </div>
+      <div class="bar-chart-legend-row">
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#34D399;"></i>Thu nhập</span>
+          <span><i class="legend-dot" style="background:#FB7185;"></i>Chi tiêu</span>
+        </div>
+      </div>
+      <div class="bar-chart-wrap">
+        <div class="bar-yaxis">
+          <span>${formatShortTr(niceMax)}</span>
+          <span>${formatShortTr(niceMax * 0.66)}</span>
+          <span>${formatShortTr(niceMax * 0.33)}</span>
+          <span>0</span>
+        </div>
+        <div class="bar-chart-area">
+          <div class="bar-gridlines"><span></span><span></span><span></span><span></span></div>
+          <div class="bar-chart" id="overviewBarChart">${barsHTML}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOverview() {
+    const m = computeMetrics();
+    const prem = isPremium();
+    const periodLabel = getPeriodLabel();
 
     const catEntries = Object.entries(m.expenseByCat).sort((a, b) => b[1] - a[1]);
     const catTotal = catEntries.reduce((s, [, a]) => s + a, 0);
@@ -437,7 +658,7 @@
             <td>${esc(t.category)}</td>
             <td>${esc(t.wallet)}</td>
             <td>${t.date}</td>
-            <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? '#4ADE80' : '#FCA5A5'};">
+            <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
               ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
             </td>
           </tr>
@@ -456,21 +677,26 @@
       .reduce((s, inv) => s + inv.amount, 0);
 
     return `
-      <!-- Period Filter Bar -->
+      <!-- Period Filter Bar (3 clean controls: Year + Month + Full Year) -->
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
-        <div class="period-tabs" role="group" aria-label="Bộ lọc thời gian">
-          ${[
-            ['1m', 'Tháng 12/2026'],
-            ['3m', '3 tháng'],
-            ['6m', '6 tháng'],
-            ['12m', 'Cả năm 2026']
-          ]
-            .map(
-              ([val, lbl]) => `
-              <button type="button" class="period-tab ${overviewPeriod === val ? 'is-active' : ''}" data-period="${val}">${lbl}</button>
-            `
-            )
-            .join('')}
+        <div class="overview-filter-bar" role="group" aria-label="Bộ lọc thời gian">
+          <select id="overviewYearSelect" class="overview-filter-select" aria-label="Chọn năm">
+            ${m.availYears
+              .map((yr) => `<option value="${yr}" ${overviewYear === yr ? 'selected' : ''}>Năm ${yr}</option>`)
+              .join('')}
+          </select>
+
+          <select id="overviewMonthSelect" class="overview-filter-select ${overviewMode === 'month' ? 'is-active' : 'is-muted'}" aria-label="Chọn tháng">
+            ${overviewMode === 'year' ? '<option value="" selected disabled hidden>Chọn tháng...</option>' : ''}
+            ${Array.from({ length: 12 }, (_, i) => i + 1)
+              .map(
+                (mo) =>
+                  `<option value="${mo}" ${overviewMode === 'month' && overviewMonth === mo ? 'selected' : ''}>Tháng ${mo}</option>`
+              )
+              .join('')}
+          </select>
+
+          <button type="button" class="period-tab ${overviewMode === 'year' ? 'is-active' : ''}" id="overviewAllYearBtn" aria-pressed="${overviewMode === 'year'}">Cả năm</button>
         </div>
         ${
           prem
@@ -479,110 +705,103 @@
         }
       </div>
 
-      <!-- 4 KPI Cards -->
+      <!-- 4 Primary Hero KPI Cards (Compact, Clean, 4 Distinct Financial Themes) -->
       <section class="dash-kpi-grid">
-        <article class="kpi-card kpi-card--highlight">
-          <div class="kpi-label">Tổng số dư hiện tại (${userData.wallets.length} ví)</div>
+        <article class="kpi-card kpi-card--balance kpi-card--compact">
+          <div class="kpi-head">
+            <div class="kpi-label">Tổng số dư hiện tại (${userData.wallets.length} ví)</div>
+            <span class="kpi-icon kpi-icon--blue" aria-hidden="true">${DASH_ICONS.wallet}</span>
+          </div>
           <div class="kpi-value">${formatVND(m.totalBalance)}</div>
-          <div class="kpi-sub kpi-sub--pos">Quỹ đệm ước tính ~${m.bufferMonths.toFixed(1)} tháng chi tiêu</div>
         </article>
 
-        <article class="kpi-card">
-          <div class="kpi-label">Tổng thu nhập (${periodLabelMap[overviewPeriod]})</div>
-          <div class="kpi-value" style="color:#7DD3FC;">${formatVND(m.periodIncome)}</div>
-          <div class="kpi-sub ${m.incDeltaPct >= 0 ? 'kpi-sub--pos' : 'kpi-sub--neg'}">
-            T12 so với T11: ${m.incDeltaPct >= 0 ? '+' : ''}${m.incDeltaPct}%
+        <article class="kpi-card kpi-card--income kpi-card--compact">
+          <div class="kpi-head">
+            <div class="kpi-label">Tổng thu nhập (${periodLabel})</div>
+            <span class="kpi-icon kpi-icon--emerald" aria-hidden="true">${DASH_ICONS.up}</span>
           </div>
+          <div class="kpi-value">${formatVND(m.periodIncome)}</div>
         </article>
 
-        <article class="kpi-card">
-          <div class="kpi-label">Tổng chi tiêu (${periodLabelMap[overviewPeriod]})</div>
-          <div class="kpi-value" style="color:#C4B5FD;">${formatVND(m.periodExpense)}</div>
-          <div class="kpi-sub ${m.expDeltaPct <= 0 ? 'kpi-sub--pos' : 'kpi-sub--warn'}">
-            T12 so với T11: ${m.expDeltaPct >= 0 ? '+' : ''}${m.expDeltaPct}%
+        <article class="kpi-card kpi-card--expense kpi-card--compact">
+          <div class="kpi-head">
+            <div class="kpi-label">Tổng chi tiêu (${periodLabel})</div>
+            <span class="kpi-icon kpi-icon--rose" aria-hidden="true">${DASH_ICONS.down}</span>
           </div>
+          <div class="kpi-value">${formatVND(m.periodExpense)}</div>
         </article>
 
-        <article class="kpi-card">
-          <div class="kpi-label">Dòng tiền ròng (${periodLabelMap[overviewPeriod]})</div>
-          <div class="kpi-value" style="color:${m.netFlow >= 0 ? '#4ADE80' : '#F87171'};">
+        <article class="kpi-card kpi-card--net kpi-card--compact ${m.netFlow < 0 ? 'is-negative' : ''}">
+          <div class="kpi-head">
+            <div class="kpi-label">Dòng tiền ròng (${periodLabel})</div>
+            <span class="kpi-icon kpi-icon--violet" aria-hidden="true">${DASH_ICONS.spark}</span>
+          </div>
+          <div class="kpi-value">
             ${m.netFlow >= 0 ? '+' : ''}${formatVND(m.netFlow)}
-          </div>
-          <div class="kpi-sub ${m.savingsRate >= 20 ? 'kpi-sub--pos' : 'kpi-sub--warn'}">
-            Tỷ lệ tiết kiệm: ${m.savingsRate}% thu nhập
           </div>
         </article>
       </section>
 
-      <!-- Basic Analytics Summary (Available to BOTH Free & Partner per PRD #9) -->
+      <!-- Secondary Analytical Summary (Unified Soft Indigo-Teal — calm, recedes behind 4 KPIs) -->
       <section class="basic-insights-grid">
         <div class="basic-insight-card">
-          <div class="label">Danh mục chi tiêu nhiều nhất</div>
-          <div class="val" style="color:#C4B5FD;">${catEntries[0] ? esc(catEntries[0][0]) : 'Chưa có'}</div>
-          <div class="meta">${catEntries[0] ? `${formatVND(catEntries[0][1])} (${catTotal > 0 ? Math.round((catEntries[0][1] / catTotal) * 100) : 0}% tổng chi)` : 'Hãy thêm giao dịch chi tiêu'}</div>
+          <span class="basic-insight-icon" aria-hidden="true">${DASH_ICONS.pie}</span>
+          <div class="basic-insight-body">
+            <div class="label">Danh mục chi tiêu nhiều nhất</div>
+            <div class="val">${catEntries[0] ? esc(catEntries[0][0]) : 'Chưa có'}</div>
+            <div class="meta">${catEntries[0] ? `${formatVND(catEntries[0][1])} (${catTotal > 0 ? Math.round((catEntries[0][1] / catTotal) * 100) : 0}% tổng chi)` : 'Hãy thêm giao dịch chi tiêu'}</div>
+          </div>
         </div>
         <div class="basic-insight-card">
-          <div class="label">Nguồn thu đóng góp lớn nhất</div>
-          <div class="val" style="color:#7DD3FC;">${incEntries[0] ? esc(incEntries[0][0]) : 'Chưa có'}</div>
-          <div class="meta">${incEntries[0] ? formatVND(incEntries[0][1]) : 'Hãy thêm giao dịch thu nhập'}</div>
+          <span class="basic-insight-icon" aria-hidden="true">${DASH_ICONS.up}</span>
+          <div class="basic-insight-body">
+            <div class="label">Nguồn thu đóng góp lớn nhất</div>
+            <div class="val">${incEntries[0] ? esc(incEntries[0][0]) : 'Chưa có'}</div>
+            <div class="meta">${incEntries[0] ? formatVND(incEntries[0][1]) : 'Hãy thêm giao dịch thu nhập'}</div>
+          </div>
         </div>
         <div class="basic-insight-card">
-          <div class="label">Cơ cấu độ ổn định nguồn thu</div>
-          <div class="val" style="color:${m.stableSharePct >= 50 ? '#4ADE80' : '#FBBF24'};">${m.stableSharePct}% ổn định / ${m.variableSharePct}% biến động</div>
-          <div class="meta">${userData.incomeSources.length} nguồn thu đang khai báo</div>
+          <span class="basic-insight-icon" aria-hidden="true">${DASH_ICONS.pulse}</span>
+          <div class="basic-insight-body">
+            <div class="label">Cơ cấu độ ổn định nguồn thu</div>
+            <div class="val">${m.stableSharePct}% ổn định / ${m.variableSharePct}% biến động</div>
+            <div class="meta">${userData.incomeSources.length} nguồn thu đang khai báo</div>
+          </div>
         </div>
       </section>
 
       <!-- Row 2: Gridlined Bar Chart + SVG Donut Chart -->
       <section class="dash-two-col">
-        <article class="dash-panel">
-          <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Xu hướng Thu nhập &amp; Chi tiêu (${chartCount} tháng)</h2>
-              <p class="dash-panel-sub">Di chuột vào từng cột để xem số liệu chính xác theo tháng</p>
-            </div>
-            <div class="chart-legend">
-              <span><i class="legend-dot" style="background:#38BDF8;"></i>Thu nhập</span>
-              <span><i class="legend-dot" style="background:#6366F1;"></i>Chi tiêu</span>
-            </div>
-          </div>
-          <div class="bar-chart-wrap">
-            <div class="bar-yaxis">
-              <span>${formatShortTr(niceMax)}</span>
-              <span>${formatShortTr(niceMax * 0.66)}</span>
-              <span>${formatShortTr(niceMax * 0.33)}</span>
-              <span>0</span>
-            </div>
-            <div class="bar-chart-area">
-              <div class="bar-gridlines"><span></span><span></span><span></span><span></span></div>
-              <div class="bar-chart">${barsHTML}</div>
-            </div>
-          </div>
+        <article class="dash-panel" id="barChartPanel">
+          ${buildBarChartPanelInnerHTML(m)}
         </article>
 
         <article class="dash-panel">
           <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Cơ cấu chi tiêu theo danh mục</h2>
-              <p class="dash-panel-sub">${periodLabelMap[overviewPeriod]}</p>
-            </div>
+            ${secTitle('Cơ cấu chi tiêu theo danh mục', periodLabel, 'rose', 'pie')}
           </div>
           <div class="donut-layout">
             ${buildDonutSVG(catEntries, catTotal)}
             <div class="donut-legend">${donutLegendHTML}</div>
           </div>
+          <div class="donut-savings-foot">
+            <div class="donut-savings-label">
+              <span class="donut-savings-icon" aria-hidden="true">${DASH_ICONS.spark}</span>
+              <span>Tỷ lệ tiết kiệm (${periodLabel})</span>
+            </div>
+            <span class="kpi-pill ${m.savingsRate >= 20 ? 'kpi-sub--pos' : m.savingsRate >= 10 ? 'kpi-sub--warn' : 'kpi-sub--neg'}">
+              ${m.savingsRate}% thu nhập
+            </span>
+          </div>
         </article>
       </section>
 
       <!-- Row 3: Financial Health Score & Breakdown (PREMIUM GATED) -->
-      <section class="dash-panel locked-wrapper" style="margin-bottom:1.35rem;">
+      <section class="dash-panel locked-wrapper dash-section-gap" id="healthScorePanel">
         <div class="${prem ? '' : 'locked-blur'}">
-          <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Financial Health Score &amp; Insight thông minh</h2>
-              <p class="dash-panel-sub">Chấm điểm sức khỏe tài chính (0–100) kèm phân rã 4 tiêu chí &amp; đề xuất hành động</p>
-            </div>
-            <span class="plan-chip plan-chip--premium">★ FinFlow Partner</span>
+          <div class="dash-panel-head bar-panel-head">
+            ${secTitle('Financial Health Score &amp; Insight thông minh', `Đánh giá theo kỳ ${periodLabel} kết hợp số dư &amp; cơ cấu nguồn thu hiện tại`, 'violet', 'shield')}
+            <span class="chart-half-pill" title="Phạm vi thời gian đang đánh giá">${periodLabel}</span>
           </div>
 
           <div class="health-row">
@@ -607,34 +826,42 @@
 
             <div>
               <div class="insight-list">
-                <div class="insight-item">
-                  <strong>Biến động tháng 12:</strong> Thu nhập ${m.incDeltaPct >= 0 ? 'tăng' : 'giảm'} <strong>${Math.abs(m.incDeltaPct)}%</strong>, chi tiêu ${m.expDeltaPct >= 0 ? 'tăng' : 'giảm'} <strong>${Math.abs(m.expDeltaPct)}%</strong> so với tháng 11.
-                </div>
-                <div class="insight-item ${m.variableSharePct > 50 ? 'insight-item--warn' : ''}">
-                  <strong>Độ ổn định thu nhập:</strong> ${m.variableSharePct}% tổng thu đến từ nguồn biến động. ${m.variableSharePct > 50 ? 'Khuyến nghị giữ quỹ dự phòng tối thiểu ' + formatVND(userData.safetyFloor) + ' để phòng tháng thấp điểm.' : 'Cơ cấu thu nhập ổn định, rất thuận lợi để tích lũy dài hạn.'}
+                ${
+                  m.incDeltaPct !== null && m.expDeltaPct !== null
+                    ? `<div class="insight-item ${m.incDeltaPct < -10 || m.expDeltaPct > 15 ? 'insight-item--warn' : ''}">
+                        <strong>Biến động ${periodLabel}:</strong> Thu nhập ${m.incDeltaPct >= 0 ? 'tăng' : 'giảm'} <strong>${Math.abs(m.incDeltaPct)}%</strong>, chi tiêu ${m.expDeltaPct >= 0 ? 'tăng' : 'giảm'} <strong>${Math.abs(m.expDeltaPct)}%</strong> so với ${m.compareLabel}.
+                      </div>`
+                    : `<div class="insight-item">
+                        <strong>Tổng kết ${periodLabel}:</strong> Tỷ lệ tiết kiệm đạt <strong>${m.savingsRate}%</strong> thu nhập, dòng tiền ròng ${m.netFlow >= 0 ? 'dương' : 'âm'} <strong>${m.netFlow >= 0 ? '+' : ''}${formatVND(m.netFlow)}</strong>${overviewMode === 'year' ? ` (TB ${formatVND(Math.round(m.netFlow / 12))}/tháng)` : ''}.
+                      </div>`
+                }
+                <div class="insight-item ${m.variableSharePct > 50 || m.bufferMonths < 2 ? 'insight-item--warn' : ''}">
+                  <strong>Độ ổn định &amp; Quỹ đệm:</strong> ${m.variableSharePct}% nguồn thu biến động · Quỹ đệm hiện tại đủ cho <strong>~${m.bufferMonths.toFixed(1)} tháng</strong> chi tiêu. ${m.variableSharePct > 50 ? 'Khuyến nghị duy trì quỹ dự phòng tối thiểu ' + formatVND(userData.safetyFloor) + ' để phòng tháng thấp điểm.' : 'Cơ cấu thu nhập ổn định, thuận lợi để tích lũy dài hạn.'}
                 </div>
                 ${
-                  overdueTotal > 0
+                  m.overBudgets.length > 0
+                    ? `<div class="insight-item insight-item--danger"><strong>Cảnh báo vượt ngân sách (${periodLabel}):</strong> Danh mục <strong>${esc(m.overBudgets[0].category)}</strong> đã chi ${formatVND(m.overBudgets[0].spent)} / hạn mức ${formatVND(m.overBudgets[0].limit)} (vượt <strong>${formatVND(m.overBudgets[0].spent - m.overBudgets[0].limit)}</strong>).</div>`
+                    : overdueTotal > 0
                     ? `<div class="insight-item insight-item--danger"><strong>Cảnh báo công nợ Freelancer:</strong> Đang có <strong>${formatVND(overdueTotal)}</strong> hóa đơn quá hạn chưa thu. Vào mục <em>Freelancer Studio</em> để nhắc thanh toán ngay.</div>`
-                    : `<div class="insight-item"><strong>Gợi ý tối ưu:</strong> Thiết lập ngưỡng cảnh báo dòng tiền trong mục <em>Dự báo &amp; What-if</em> để kiểm tra sức chịu đựng khi thu nhập giảm 20%.</div>`
+                    : `<div class="insight-item"><strong>Gợi ý tối ưu:</strong> Thiết lập ngưỡng cảnh báo dòng tiền trong mục <em>Dự báo &amp; What-if</em> để kiểm tra sức chịu đựng khi thu nhập biến động.</div>`
                 }
               </div>
 
               <div class="score-breakdown">
                 <div class="score-bar-row">
-                  <div class="progress-row-head"><span>Tỷ lệ tiết kiệm</span><strong>${m.savingsPoints}/35</strong></div>
+                  <div class="progress-row-head"><span>Tỷ lệ tiết kiệm (${periodLabel})</span><strong>${m.savingsPoints}/35</strong></div>
                   <div class="progress-track"><div class="progress-fill" style="width:${Math.round((m.savingsPoints / 35) * 100)}%"></div></div>
                 </div>
                 <div class="score-bar-row">
-                  <div class="progress-row-head"><span>Độ ổn định thu nhập</span><strong>${m.stabilityPoints}/25</strong></div>
+                  <div class="progress-row-head"><span>Độ ổn định nguồn thu</span><strong>${m.stabilityPoints}/25</strong></div>
                   <div class="progress-track"><div class="progress-fill progress-fill--warn" style="width:${Math.round((m.stabilityPoints / 25) * 100)}%"></div></div>
                 </div>
                 <div class="score-bar-row">
-                  <div class="progress-row-head"><span>Quỹ đệm dự phòng</span><strong>${m.bufferPoints}/25</strong></div>
+                  <div class="progress-row-head"><span>Quỹ đệm dự phòng (~${m.bufferMonths.toFixed(1)} tháng)</span><strong>${m.bufferPoints}/25</strong></div>
                   <div class="progress-track"><div class="progress-fill progress-fill--green" style="width:${Math.round((m.bufferPoints / 25) * 100)}%"></div></div>
                 </div>
                 <div class="score-bar-row">
-                  <div class="progress-row-head"><span>Kỷ luật ngân sách</span><strong>${m.budgetPoints}/15</strong></div>
+                  <div class="progress-row-head"><span>Kỷ luật ngân sách (${periodLabel})</span><strong>${m.budgetPoints}/15</strong></div>
                   <div class="progress-track"><div class="progress-fill" style="width:${Math.round((m.budgetPoints / 15) * 100)}%"></div></div>
                 </div>
               </div>
@@ -652,12 +879,9 @@
       </section>
 
       <!-- Row 4: Recent Transactions -->
-      <section class="dash-panel">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Giao dịch gần đây</h2>
-            <p class="dash-panel-sub">5 giao dịch mới nhất của bạn</p>
-          </div>
+          ${secTitle('Giao dịch gần đây', '5 giao dịch mới nhất của bạn', 'blue', 'swap')}
           <button type="button" class="btn btn-outline btn-sm" data-goto-tab="transactions">Xem tất cả →</button>
         </div>
         <div class="dash-table-wrap">
@@ -723,17 +947,17 @@
               <td><span class="badge ${t.type === 'income' ? 'badge--income' : 'badge--expense'}">${esc(t.category)}</span></td>
               <td>${esc(t.wallet)}</td>
               <td>${t.date}</td>
-              <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? '#4ADE80' : '#FCA5A5'};">
+              <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
                 ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
               </td>
               <td style="text-align:right; white-space:nowrap;">
                 ${
                   t.recurring
-                    ? `<button type="button" class="btn btn-outline btn-sm" data-dup-tx="${t.id}" title="Tạo bản ghi lặp lại vào hôm nay" style="padding:0.32rem 0.55rem; font-size:0.74rem; margin-right:0.25rem; color:#7DD3FC;">+ Ghi nhận</button>`
+                    ? `<button type="button" class="btn btn-outline btn-sm" data-dup-tx="${t.id}" title="Tạo bản ghi lặp lại vào hôm nay" style="padding:0.32rem 0.55rem; font-size:0.74rem; margin-right:0.25rem; color:var(--ink-cyan);">+ Ghi nhận</button>`
                     : ''
                 }
                 <button type="button" class="btn btn-outline btn-sm" data-edit-tx="${t.id}" style="padding:0.32rem 0.6rem; font-size:0.74rem; margin-right:0.25rem;">Sửa</button>
-                <button type="button" class="btn btn-outline btn-sm" data-del-tx="${t.id}" style="padding:0.32rem 0.6rem; font-size:0.74rem; border-color:rgba(248,113,113,0.35); color:#FCA5A5;">Xóa</button>
+                <button type="button" class="btn btn-outline btn-sm" data-del-tx="${t.id}" style="padding:0.32rem 0.6rem; font-size:0.74rem; border-color:rgba(244,63,94,0.38); color:var(--ink-rose);">Xóa</button>
               </td>
             </tr>
           `
@@ -744,10 +968,12 @@
     return `
       <section class="dash-panel">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Quản lý giao dịch thu/chi &amp; định kỳ</h2>
-            <p class="dash-panel-sub">Không giới hạn số lượng giao dịch · Đang hiển thị <strong>${filtered.length}</strong>/${userData.transactions.length} giao dịch (Thu: <span style="color:#4ADE80;">+${formatVND(filteredIncome)}</span> · Chi: <span style="color:#FCA5A5;">-${formatVND(filteredExpense)}</span>)</p>
-          </div>
+          ${secTitle(
+            'Quản lý giao dịch thu/chi &amp; định kỳ',
+            `${prem ? '' : 'Không giới hạn số lượng giao dịch · '}Đang hiển thị <strong>${filtered.length}</strong>/${userData.transactions.length} giao dịch (Thu: <span style="color:#34D399;">+${formatVND(filteredIncome)}</span> · Chi: <span style="color:#FB7185;">-${formatVND(filteredExpense)}</span>)`,
+            'blue',
+            'swap'
+          )}
           <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">
               ${prem ? '⬇ Xuất CSV' : '🔒 Xuất CSV'}
@@ -760,7 +986,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; justify-content:space-between; margin-bottom:0.85rem;">
-          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
             ${[
               ['all', 'Tất cả'],
               ['income', 'Thu nhập'],
@@ -769,7 +995,7 @@
             ]
               .map(
                 ([val, label]) => `
-                <button type="button" class="btn ${txFilter === val ? 'btn-primary' : 'btn-outline'} btn-sm" data-tx-filter="${val}" style="padding:0.45rem 0.9rem; font-size:0.8rem;">
+                <button type="button" class="tx-filter-pill ${txFilter === val ? 'is-active' : ''}" data-tx-filter="${val}">
                   ${label}
                 </button>
               `
@@ -832,15 +1058,15 @@
         (w) => `
         <article class="mini-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-            <span class="badge badge--stable">${esc(w.type)}</span>
+            <span class="badge ${getWalletBadgeClass(w.type)}">${esc(w.type)}</span>
             ${
               userData.wallets.length > 1
-                ? `<button type="button" data-del-wallet="${w.id}" class="text-muted" style="font-size:0.75rem;" title="Xóa ví">Xóa</button>`
+                ? `<button type="button" data-del-wallet="${w.id}" style="font-size:0.75rem; color:#FB7185;" title="Xóa ví">Xóa</button>`
                 : ''
             }
           </div>
           <h3 style="font-size:1rem; font-weight:700; margin-bottom:0.35rem;">${esc(w.name)}</h3>
-          <div style="font-size:1.25rem; font-weight:700; color:#7DD3FC;">${formatVND(w.balance)}</div>
+          <div style="font-size:1.25rem; font-weight:700; color:#38BDF8; font-variant-numeric:tabular-nums;">${formatVND(w.balance)}</div>
         </article>
       `
       )
@@ -861,7 +1087,7 @@
             <td>${share}%</td>
             <td>${prem ? `±${inc.volatility}% (${inc.trend})` : '<span class="text-muted">🔒 Partner</span>'}</td>
             <td style="text-align:right;">
-              ${userData.incomeSources.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-del-inc="${inc.id}" style="padding:0.28rem 0.55rem; font-size:0.74rem; border-color:rgba(248,113,113,0.35); color:#FCA5A5;">Xóa</button>` : ''}
+              ${userData.incomeSources.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-del-inc="${inc.id}" style="padding:0.28rem 0.55rem; font-size:0.74rem; border-color:rgba(244,63,94,0.38); color:var(--ink-rose);">Xóa</button>` : ''}
             </td>
           </tr>
         `;
@@ -895,14 +1121,14 @@
 
     return `
       <!-- Wallets Section -->
-      <section class="dash-panel" style="margin-bottom:1.35rem;">
+      <section class="dash-panel">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Tài khoản &amp; Ví tiền</h2>
-            <p class="dash-panel-sub">
-              ${prem ? `Đang dùng ${userData.wallets.length} ví · Không giới hạn trên gói Partner` : `Đang dùng ${userData.wallets.length}/${FREE_LIMITS.wallets} ví (Giới hạn gói Free)`}
-            </p>
-          </div>
+          ${secTitle(
+            'Tài khoản &amp; Ví tiền',
+            prem ? `Đang quản lý ${userData.wallets.length} ví &amp; tài khoản` : `Đang dùng ${userData.wallets.length}/${FREE_LIMITS.wallets} ví (Giới hạn gói Free)`,
+            'blue',
+            'wallet'
+          )}
           <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
             ${
               userData.wallets.length >= 2
@@ -958,7 +1184,7 @@
             <button type="submit" class="btn btn-primary btn-sm">Lưu ví</button>
           </div>
           <div class="custom-cat-box" id="walletCustomTypeWrap" style="margin-top:0.85rem; margin-bottom:0;">
-            <label class="form-label" for="walletCustomTypeInput" style="font-size:0.82rem; color:#7DD3FC;">Nhập loại ví tùy chỉnh</label>
+            <label class="form-label" for="walletCustomTypeInput" style="font-size:0.82rem; color:var(--ink-cyan);">Nhập loại ví tùy chỉnh</label>
             <input type="text" id="walletCustomTypeInput" class="form-input-dark" placeholder="VD: Thẻ tín dụng, Tài khoản tiết kiệm..." maxlength="40" />
             <p class="custom-cat-error" id="walletCustomTypeError"></p>
           </div>
@@ -968,15 +1194,14 @@
       </section>
 
       <!-- Income Sources -->
-      <section class="dash-panel" style="margin-bottom:1.35rem;">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Quản lý nguồn thu nhập</h2>
-            <p class="dash-panel-sub">
-              ${prem ? `${userData.incomeSources.length} nguồn thu · Không giới hạn trên gói Partner` : `Đang dùng ${userData.incomeSources.length}/${FREE_LIMITS.incomeSources} nguồn thu (Giới hạn gói Free)`}
-              · Nhấn vào nhãn Ổn định/Biến động để đổi phân loại
-            </p>
-          </div>
+          ${secTitle(
+            'Quản lý nguồn thu nhập',
+            `${prem ? `${userData.incomeSources.length} nguồn thu đang theo dõi` : `Đang dùng ${userData.incomeSources.length}/${FREE_LIMITS.incomeSources} nguồn thu (Giới hạn gói Free)`} · Nhấn vào nhãn Ổn định/Biến động để đổi phân loại`,
+            'emerald',
+            'up'
+          )}
           ${
             incomeLimitReached
               ? `<a href="upgrade.html" class="btn btn-primary btn-sm">🔒 Giới hạn 2 nguồn — Nâng cấp</a>`
@@ -1023,20 +1248,17 @@
       </section>
 
       <!-- Income Stability Deep Analysis (PREMIUM GATED) -->
-      <section class="dash-panel locked-wrapper">
+      <section class="dash-panel locked-wrapper dash-section-gap">
         <div class="${prem ? '' : 'locked-blur'}">
           <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Phân tích độ ổn định nguồn thu (Income Stability)</h2>
-              <p class="dash-panel-sub">Đo lường biến động 6 tháng của từng nguồn tiền &amp; mức độ phụ thuộc rủi ro</p>
-            </div>
+            ${secTitle('Phân tích độ ổn định nguồn thu (Income Stability)', 'Đo lường biến động 6 tháng của từng nguồn tiền &amp; mức độ phụ thuộc rủi ro', 'amber', 'pulse')}
             <span class="plan-chip plan-chip--premium">★ FinFlow Partner</span>
           </div>
 
           <div style="margin-bottom:1.1rem;">
             <div class="progress-row-head">
-              <span>Nguồn thu ổn định: <strong style="color:#7DD3FC;">${m.stableSharePct}%</strong></span>
-              <span>Nguồn thu biến động: <strong style="color:#FDE68A;">${m.variableSharePct}%</strong></span>
+              <span>Nguồn thu ổn định: <strong style="color:var(--ink-cyan);">${m.stableSharePct}%</strong></span>
+              <span>Nguồn thu biến động: <strong style="color:var(--ink-amber);">${m.variableSharePct}%</strong></span>
             </div>
             <div class="progress-track" style="height:12px; background:rgba(245,158,11,0.35);">
               <div class="progress-fill" style="width:${m.stableSharePct}%"></div>
@@ -1081,10 +1303,10 @@
         const fillClass = pct >= 100 ? 'progress-fill--danger' : pct >= 80 ? 'progress-fill--warn' : '';
         const statusText =
           pct >= 100
-            ? `<span style="color:#FCA5A5;">⚠ Vượt ${formatVND(spent - b.limit)}</span>`
+            ? `<span style="color:var(--ink-rose);">⚠ Vượt ${formatVND(spent - b.limit)}</span>`
             : pct >= 80
-            ? `<span style="color:#FDE68A;">⚡ Sắp chạm hạn mức (${pct}%)</span>`
-            : `<span style="color:#86EFAC;">An toàn (${pct}%)</span>`;
+            ? `<span style="color:var(--ink-amber);">⚡ Sắp chạm hạn mức (${pct}%)</span>`
+            : `<span style="color:var(--ink-green);">An toàn (${pct}%)</span>`;
 
         return `
           <div class="mini-card">
@@ -1096,12 +1318,12 @@
               <div class="progress-fill ${fillClass}" style="width:${pct}%"></div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.55rem;">
-              <span>Đã chi T12: <strong style="color:#fff;">${formatVND(spent)}</strong></span>
+              <span>Đã chi T12: <strong style="color:var(--ink-strong);">${formatVND(spent)}</strong></span>
               <span>Hạn mức: ${formatVND(b.limit)}</span>
             </div>
             <div style="display:flex; gap:0.45rem; justify-content:flex-end;">
               <button type="button" class="btn btn-outline btn-sm" data-edit-budget="${b.id}" style="padding:0.25rem 0.55rem; font-size:0.74rem;">Sửa mức</button>
-              <button type="button" class="btn btn-outline btn-sm" data-del-budget="${b.id}" style="padding:0.25rem 0.55rem; font-size:0.74rem; border-color:rgba(248,113,113,0.35); color:#FCA5A5;">Xóa</button>
+              <button type="button" class="btn btn-outline btn-sm" data-del-budget="${b.id}" style="padding:0.25rem 0.55rem; font-size:0.74rem; border-color:rgba(244,63,94,0.38); color:var(--ink-rose);">Xóa</button>
             </div>
           </div>
         `;
@@ -1131,7 +1353,7 @@
                 <div class="progress-fill progress-fill--green" style="width:${pct}%"></div>
               </div>
               <div style="font-size:0.82rem; color:var(--text-muted);">
-                Đã tiết kiệm <strong style="color:#fff;">${formatVND(g.saved)}</strong> / ${formatVND(g.target)}
+                Đã tiết kiệm <strong style="color:var(--ink-strong);">${formatVND(g.saved)}</strong> / ${formatVND(g.target)}
               </div>
               <div style="font-size:0.79rem; color:var(--text-muted); margin-top:0.2rem;">
                 Còn thiếu: ${formatVND(remaining)} · Góp ${formatVND(g.monthlyContribution)}/tháng
@@ -1139,8 +1361,8 @@
 
               ${
                 prem
-                  ? `<div style="margin-top:0.75rem; padding:0.65rem 0.75rem; border-radius:10px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.28); font-size:0.79rem; color:#E2E8F0; line-height:1.5;">
-                      <strong style="color:#7DD3FC;">★ Dự báo Partner:</strong> Dự kiến đạt: <strong>${etaStr}</strong>.${remaining > 0 ? ` Giảm chi tiêu giải trí 20% giúp đạt sớm hơn ~<strong>${fasterMonths} tháng</strong>.` : ''}
+                  ? `<div class="goal-forecast-box" style="margin-top:0.75rem; padding:0.65rem 0.75rem; border-radius:10px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.28); font-size:0.79rem; color:var(--ink-body); line-height:1.5;">
+                      <strong style="color:var(--ink-cyan);">★ Dự báo Partner:</strong> Dự kiến đạt: <strong>${etaStr}</strong>.${remaining > 0 ? ` Giảm chi tiêu giải trí 20% giúp đạt sớm hơn ~<strong>${fasterMonths} tháng</strong>.` : ''}
                     </div>`
                   : `<div style="margin-top:0.75rem; font-size:0.76rem; color:var(--text-muted);">
                       🔒 Nâng cấp Partner để dự báo tháng/năm hoàn thành &amp; gợi ý rút ngắn thời gian.
@@ -1160,14 +1382,14 @@
       .join('');
 
     return `
-      <section class="dash-panel" style="margin-bottom:1.35rem;">
+      <section class="dash-panel">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Ngân sách theo danh mục (Tháng 12/2026)</h2>
-            <p class="dash-panel-sub">
-              ${prem ? `${userData.budgets.length} ngân sách đang theo dõi · Không giới hạn trên gói Partner` : `Đang dùng ${userData.budgets.length}/${FREE_LIMITS.budgets} ngân sách (Giới hạn gói Free)`}
-            </p>
-          </div>
+          ${secTitle(
+            'Ngân sách theo danh mục (Tháng 12/2026)',
+            prem ? `${userData.budgets.length} ngân sách đang theo dõi` : `Đang dùng ${userData.budgets.length}/${FREE_LIMITS.budgets} ngân sách (Giới hạn gói Free)`,
+            'amber',
+            'budget'
+          )}
           ${
             budgetLimitReached
               ? `<a href="upgrade.html" class="btn btn-primary btn-sm">🔒 Giới hạn 2 ngân sách — Nâng cấp</a>`
@@ -1190,7 +1412,7 @@
             <button type="submit" class="btn btn-primary btn-sm">Lưu ngân sách</button>
           </div>
           <div class="custom-cat-box" id="budgetCustomCatWrap" style="margin-top:0.85rem; margin-bottom:0;">
-            <label class="form-label" for="budgetCustomCatInput" style="font-size:0.82rem; color:#7DD3FC;">Nhập tên danh mục chi tiêu mới</label>
+            <label class="form-label" for="budgetCustomCatInput" style="font-size:0.82rem; color:var(--ink-cyan);">Nhập tên danh mục chi tiêu mới</label>
             <input type="text" id="budgetCustomCatInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Sức khỏe..." maxlength="40" />
             <p class="custom-cat-error" id="budgetCustomCatError"></p>
           </div>
@@ -1199,12 +1421,9 @@
         <div class="dash-two-col dash-two-col--equal" style="margin-bottom:0;">${budgetsHTML}</div>
       </section>
 
-      <section class="dash-panel">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Mục tiêu tài chính (Savings Goals)</h2>
-            <p class="dash-panel-sub">Tạo mục tiêu mới, nạp tiền nhanh hoặc nhập số tiền tùy chỉnh</p>
-          </div>
+          ${secTitle('Mục tiêu tài chính (Savings Goals)', 'Tạo mục tiêu mới, nạp tiền nhanh hoặc nhập số tiền tùy chỉnh', 'emerald', 'target')}
           <button type="button" class="btn btn-primary btn-sm" id="toggleAddGoalBtn">+ Thêm mục tiêu</button>
         </div>
 
@@ -1238,8 +1457,7 @@
   /* ========================================================================
      VIEW 5: FORECAST (30/60/90 DAYS) + SAFETY FLOOR + WHAT-IF (PREMIUM)
      ======================================================================== */
-  function renderForecast() {
-    const prem = isPremium();
+  function buildForecastDynamicParts() {
     const m = computeMetrics();
     const safetyFloor = Number(userData.safetyFloor) || 10000000;
     const monthsFactor = forecastDays / 30;
@@ -1256,7 +1474,6 @@
     const dayPoints = Array.from({ length: 6 }, (_, i) => {
       const frac = i / 5;
       const dayNum = Math.max(1, Math.round(frac * forecastDays));
-      // Simulate intra-period cash flow dip around 60-80% before salary/income arrives
       const incProgress = Math.min(1, frac * 0.88 + (i === 5 ? 0.12 : 0));
       const expProgress = frac;
       const shockHit = i >= 2 ? whatIfState.shockCost : 0;
@@ -1284,24 +1501,6 @@
     const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
     const areaPoints = `${coords[0].x},${chartH - padY} ${polylinePoints} ${coords[coords.length - 1].x},${chartH - padY}`;
 
-    const recurringList = userData.transactions.filter((t) => t.recurring && getMonthFromTx(t) === '2026-12');
-    const recRowsHTML = recurringList.length
-      ? recurringList
-          .map(
-            (r) => `
-            <tr>
-              <td><strong>${esc(r.title)}</strong></td>
-              <td>${esc(r.category)}</td>
-              <td>${esc(r.wallet)}</td>
-              <td style="text-align:right; font-weight:700; color:${r.type === 'income' ? '#4ADE80' : '#FCA5A5'};">
-                ${r.type === 'income' ? '+' : '-'}${formatVND(r.amount * monthsFactor)}
-              </td>
-            </tr>
-          `
-          )
-          .join('')
-      : `<tr><td colspan="4" class="text-muted text-center" style="padding:1rem;">Chưa có giao dịch định kỳ nào trong tháng 12.</td></tr>`;
-
     const primaryGoal = userData.goals[0];
     let goalImpactHTML = '';
     if (primaryGoal) {
@@ -1312,18 +1511,147 @@
       const newMonths = newContrib > 0 ? Math.ceil(remaining / newContrib) : 99;
       const diff = newMonths - oldMonths;
       goalImpactHTML = `
-        <div style="margin-top:1rem; padding:0.75rem; border-radius:10px; background:rgba(7,11,26,0.62); border:1px solid rgba(56,189,248,0.22); font-size:0.81rem;">
+        <div style="margin-top:1rem; padding:0.75rem; border-radius:10px; background:var(--surface-inset); border:1px solid rgba(56,189,248,0.24); font-size:0.81rem;">
           <strong>Tác động lên mục tiêu "${esc(primaryGoal.name)}":</strong>
           ${
             diff === 0
               ? `Không đổi (~${oldMonths} tháng).`
               : diff > 0
-              ? `<span style="color:#FCA5A5;">Chậm hơn ~${diff} tháng</span> (từ ${oldMonths} → ${newMonths} tháng).`
-              : `<span style="color:#86EFAC;">Nhanh hơn ~${Math.abs(diff)} tháng</span> (từ ${oldMonths} → ${newMonths} tháng).`
+              ? `<span style="color:var(--ink-rose);">Chậm hơn ~${diff} tháng</span> (từ ${oldMonths} → ${newMonths} tháng).`
+              : `<span style="color:var(--ink-green);">Nhanh hơn ~${Math.abs(diff)} tháng</span> (từ ${oldMonths} → ${newMonths} tháng).`
           }
         </div>
       `;
     }
+
+    const incPctStr = `${whatIfState.incomeDeltaPct >= 0 ? '+' : ''}${fmtPct(whatIfState.incomeDeltaPct)}%`;
+    const expPctStr = `${fmtPct(whatIfState.expenseCutPct)}%`;
+
+    const kpisHTML = `
+      <article class="kpi-card kpi-card--income">
+        <div class="kpi-head">
+          <div class="kpi-label">Thu dự kiến (${forecastDays} ngày)</div>
+          <span class="kpi-icon kpi-icon--emerald" aria-hidden="true">${DASH_ICONS.up}</span>
+        </div>
+        <div class="kpi-value">${formatVND(totalProjIncome)}</div>
+        <div class="kpi-sub kpi-pill ${whatIfState.incomeDeltaPct >= 0 ? 'kpi-sub--pos' : 'kpi-sub--neg'}">Biến động giả lập: ${incPctStr}</div>
+      </article>
+      <article class="kpi-card kpi-card--expense">
+        <div class="kpi-head">
+          <div class="kpi-label">Chi dự kiến (${forecastDays} ngày)</div>
+          <span class="kpi-icon kpi-icon--rose" aria-hidden="true">${DASH_ICONS.down}</span>
+        </div>
+        <div class="kpi-value">${formatVND(totalProjExpense)}</div>
+        <div class="kpi-sub kpi-pill ${whatIfState.shockCost > 0 ? 'kpi-sub--warn' : 'kpi-sub--info'}">Cắt giảm ${expPctStr} · Phát sinh ${formatVND(whatIfState.shockCost)}</div>
+      </article>
+      <article class="kpi-card ${isRisk ? 'kpi-card--expense' : 'kpi-card--net'}">
+        <div class="kpi-head">
+          <div class="kpi-label">Số dư cuối kỳ dự kiến</div>
+          <span class="kpi-icon ${isRisk ? 'kpi-icon--rose' : 'kpi-icon--violet'}" aria-hidden="true">${DASH_ICONS.spark}</span>
+        </div>
+        <div class="kpi-value">${formatVND(projectedEndBalance)}</div>
+        <div class="kpi-sub kpi-pill ${isRisk ? 'kpi-sub--neg' : 'kpi-sub--pos'}">Ngưỡng an toàn: ${formatVND(safetyFloor)}</div>
+      </article>
+      <article class="kpi-card ${lowestPoint.val < safetyFloor ? 'kpi-card--warn' : 'kpi-card--balance'}">
+        <div class="kpi-head">
+          <div class="kpi-label">Điểm trũng dòng tiền</div>
+          <span class="kpi-icon ${lowestPoint.val < safetyFloor ? 'kpi-icon--amber' : 'kpi-icon--blue'}" aria-hidden="true">${DASH_ICONS.trend}</span>
+        </div>
+        <div class="kpi-value">${formatVND(lowestPoint.val)}</div>
+        <div class="kpi-sub kpi-pill ${lowestPoint.val < safetyFloor ? 'kpi-sub--warn' : 'kpi-sub--info'}">Dự kiến vào ${lowestPoint.day}</div>
+      </article>
+    `;
+
+    const chartHTML = `
+      <div class="dash-panel-head">
+        ${secTitle(`Dự báo dòng tiền ${forecastDays} ngày (Cash Flow Forecast)`, `Đường nét đứt màu vàng biểu thị mức số dư an toàn (${formatVND(safetyFloor)})`, 'blue', 'trend')}
+        <span class="badge ${isRisk ? 'badge--overdue' : isWarning ? 'badge--pending' : 'badge--paid'}">
+          ${isRisk ? '⚠ Nguy cơ thiếu hụt' : isWarning ? '⚡ Sát ngưỡng an toàn' : '✓ Dòng tiền an toàn'}
+        </span>
+      </div>
+
+      <div style="width:100%; overflow-x:auto;">
+        <svg viewBox="0 0 ${chartW} ${chartH + 20}" style="width:100%; min-width:440px; height:auto;">
+          <defs>
+            <linearGradient id="forecastArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <line x1="${padX}" y1="${safetyY.toFixed(1)}" x2="${chartW - padX}" y2="${safetyY.toFixed(1)}"
+                stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.85"/>
+          <text x="${chartW - padX}" y="${Math.max(14, safetyY - 6).toFixed(1)}" text-anchor="end" fill="#FDE68A" font-size="11">
+            Mức an toàn: ${formatVND(safetyFloor)}
+          </text>
+
+          <polygon points="${areaPoints}" fill="url(#forecastArea)"/>
+          <polyline points="${polylinePoints}" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+          ${coords
+            .map(
+              (c) => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${c.val < safetyFloor ? '#EF4444' : '#38BDF8'}" stroke="#070B1A" stroke-width="2"/>
+              <text x="${c.x.toFixed(1)}" y="${chartH + 8}" text-anchor="middle" fill="#94A3B8" font-size="11">${c.day}</text>
+            `
+            )
+            .join('')}
+        </svg>
+      </div>
+
+      <div class="insight-item ${lowestPoint.val < safetyFloor ? 'insight-item--danger' : ''}" style="margin-top:0.9rem;">
+        ${
+          lowestPoint.val < safetyFloor
+            ? `<strong>Cảnh báo rủi ro dòng tiền:</strong> Số dư dự kiến chạm đáy <strong>${formatVND(lowestPoint.val)}</strong> vào <strong>${lowestPoint.day}</strong> (thiếu <strong>${formatVND(safetyFloor - lowestPoint.val)}</strong> so với mức an toàn). Hãy cân nhắc giảm chi tiêu linh hoạt hoặc đôn đốc công nợ.`
+            : `<strong>Tình trạng an toàn:</strong> Dòng tiền dự kiến duy trì trên ngưỡng an toàn trong suốt ${forecastDays} ngày tới. Điểm thấp nhất rơi vào <strong>${lowestPoint.day}</strong> (${formatVND(lowestPoint.val)}).`
+        }
+      </div>
+    `;
+
+    return { safetyFloor, monthsFactor, kpisHTML, chartHTML, goalImpactHTML, incPctStr, expPctStr };
+  }
+
+  function updateForecastLive() {
+    const parts = buildForecastDynamicParts();
+    const kpiEl = document.getElementById('forecastKpisGrid');
+    const chartEl = document.getElementById('forecastChartPanel');
+    const goalEl = document.getElementById('forecastGoalImpact');
+    const incValEl = document.getElementById('whatIfIncomeVal');
+    const expValEl = document.getElementById('whatIfExpenseVal');
+    const shockValEl = document.getElementById('whatIfShockVal');
+
+    if (kpiEl) kpiEl.innerHTML = parts.kpisHTML;
+    if (chartEl) chartEl.innerHTML = parts.chartHTML;
+    if (goalEl) goalEl.innerHTML = parts.goalImpactHTML;
+    if (incValEl) {
+      incValEl.textContent = parts.incPctStr;
+      incValEl.style.color = whatIfState.incomeDeltaPct < 0 ? 'var(--ink-rose)' : 'var(--ink-green)';
+    }
+    if (expValEl) expValEl.textContent = `-${parts.expPctStr}`;
+    if (shockValEl) shockValEl.textContent = formatVND(whatIfState.shockCost);
+  }
+
+  function renderForecast() {
+    const prem = isPremium();
+    const parts = buildForecastDynamicParts();
+
+    const recurringList = userData.transactions.filter((t) => t.recurring && getMonthFromTx(t) === '2026-12');
+    const recRowsHTML = recurringList.length
+      ? recurringList
+          .map(
+            (r) => `
+            <tr>
+              <td><strong>${esc(r.title)}</strong></td>
+              <td>${esc(r.category)}</td>
+              <td>${esc(r.wallet)}</td>
+              <td style="text-align:right; font-weight:700; color:${r.type === 'income' ? '#4ADE80' : '#FCA5A5'};">
+                ${r.type === 'income' ? '+' : '-'}${formatVND(r.amount * parts.monthsFactor)}
+              </td>
+            </tr>
+          `
+          )
+          .join('')
+      : `<tr><td colspan="4" class="text-muted text-center" style="padding:1rem;">Chưa có giao dịch định kỳ nào trong tháng 12.</td></tr>`;
 
     const contentHTML = `
       <!-- Horizon & Safety Floor Controls -->
@@ -1338,117 +1666,50 @@
 
         <form id="safetyFloorForm" style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
           <label for="safetyFloorInput" style="font-size:0.82rem; color:var(--text-muted);">Mức số dư an toàn:</label>
-          <input type="number" id="safetyFloorInput" class="form-input-dark" value="${safetyFloor}" min="1000000" step="1000000" style="width:150px; padding:0.45rem 0.7rem; font-size:0.84rem;" />
+          <input type="number" id="safetyFloorInput" class="form-input-dark" value="${parts.safetyFloor}" min="1000000" step="1000000" style="width:150px; padding:0.45rem 0.7rem; font-size:0.84rem;" />
           <button type="submit" class="btn btn-outline btn-sm" style="padding:0.45rem 0.85rem;">Lưu ngưỡng</button>
         </form>
       </div>
 
       <!-- Top Forecast KPIs -->
-      <section class="dash-kpi-grid" style="margin-bottom:1.25rem;">
-        <article class="kpi-card">
-          <div class="kpi-label">Thu dự kiến (${forecastDays} ngày)</div>
-          <div class="kpi-value" style="color:#7DD3FC;">${formatVND(totalProjIncome)}</div>
-          <div class="kpi-sub">Biến động giả lập: ${whatIfState.incomeDeltaPct >= 0 ? '+' : ''}${whatIfState.incomeDeltaPct}%</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Chi dự kiến (${forecastDays} ngày)</div>
-          <div class="kpi-value" style="color:#C4B5FD;">${formatVND(totalProjExpense)}</div>
-          <div class="kpi-sub">Cắt giảm ${whatIfState.expenseCutPct}% · Phát sinh ${formatVND(whatIfState.shockCost)}</div>
-        </article>
-        <article class="kpi-card kpi-card--highlight">
-          <div class="kpi-label">Số dư cuối kỳ dự kiến</div>
-          <div class="kpi-value" style="color:${isRisk ? '#F87171' : '#4ADE80'};">${formatVND(projectedEndBalance)}</div>
-          <div class="kpi-sub">Ngưỡng an toàn: ${formatVND(safetyFloor)}</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Điểm trũng dòng tiền</div>
-          <div class="kpi-value" style="color:${lowestPoint.val < safetyFloor ? '#FBBF24' : '#7DD3FC'};">${formatVND(lowestPoint.val)}</div>
-          <div class="kpi-sub">Dự kiến vào <strong>${lowestPoint.day}</strong></div>
-        </article>
+      <section class="dash-kpi-grid" id="forecastKpisGrid">
+        ${parts.kpisHTML}
       </section>
 
       <div class="dash-two-col">
         <!-- SVG Cash Flow Forecast Chart -->
-        <article class="dash-panel">
-          <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Dự báo dòng tiền ${forecastDays} ngày (Cash Flow Forecast)</h2>
-              <p class="dash-panel-sub">Đường nét đứt màu vàng biểu thị mức số dư an toàn (${formatVND(safetyFloor)})</p>
-            </div>
-            <span class="badge ${isRisk ? 'badge--overdue' : isWarning ? 'badge--pending' : 'badge--paid'}">
-              ${isRisk ? '⚠ Nguy cơ thiếu hụt' : isWarning ? '⚡ Sát ngưỡng an toàn' : '✓ Dòng tiền an toàn'}
-            </span>
-          </div>
-
-          <div style="width:100%; overflow-x:auto;">
-            <svg viewBox="0 0 ${chartW} ${chartH + 20}" style="width:100%; min-width:440px; height:auto;">
-              <defs>
-                <linearGradient id="forecastArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
-                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-
-              <line x1="${padX}" y1="${safetyY.toFixed(1)}" x2="${chartW - padX}" y2="${safetyY.toFixed(1)}"
-                    stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.85"/>
-              <text x="${chartW - padX}" y="${Math.max(14, safetyY - 6).toFixed(1)}" text-anchor="end" fill="#FDE68A" font-size="11">
-                Mức an toàn: ${formatVND(safetyFloor)}
-              </text>
-
-              <polygon points="${areaPoints}" fill="url(#forecastArea)"/>
-              <polyline points="${polylinePoints}" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-              ${coords
-                .map(
-                  (c) => `
-                  <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${c.val < safetyFloor ? '#EF4444' : '#38BDF8'}" stroke="#070B1A" stroke-width="2"/>
-                  <text x="${c.x.toFixed(1)}" y="${chartH + 8}" text-anchor="middle" fill="#94A3B8" font-size="11">${c.day}</text>
-                `
-                )
-                .join('')}
-            </svg>
-          </div>
-
-          <div class="insight-item ${lowestPoint.val < safetyFloor ? 'insight-item--danger' : ''}" style="margin-top:0.9rem;">
-            ${
-              lowestPoint.val < safetyFloor
-                ? `<strong>Cảnh báo rủi ro dòng tiền:</strong> Số dư dự kiến chạm đáy <strong>${formatVND(lowestPoint.val)}</strong> vào <strong>${lowestPoint.day}</strong> (thiếu <strong>${formatVND(safetyFloor - lowestPoint.val)}</strong> so với mức an toàn). Hãy cân nhắc giảm chi tiêu linh hoạt hoặc đôn đốc công nợ.`
-                : `<strong>Tình trạng an toàn:</strong> Dòng tiền dự kiến duy trì trên ngưỡng an toàn trong suốt ${forecastDays} ngày tới. Điểm thấp nhất rơi vào <strong>${lowestPoint.day}</strong> (${formatVND(lowestPoint.val)}).`
-            }
-          </div>
+        <article class="dash-panel" id="forecastChartPanel">
+          ${parts.chartHTML}
         </article>
 
         <!-- Interactive What-if Simulator -->
         <article class="dash-panel">
           <div class="dash-panel-head">
-            <div>
-              <h2 class="dash-panel-title">Mô phỏng kịch bản (What-if Scenario)</h2>
-              <p class="dash-panel-sub">Kéo thanh trượt để kiểm tra tác động tức thì</p>
-            </div>
+            ${secTitle('Mô phỏng kịch bản (What-if Scenario)', 'Kéo thanh trượt để kiểm tra tác động tức thì', 'violet', 'sliders')}
           </div>
 
           <div class="slider-group">
             <div class="slider-head">
               <span>Biến động thu nhập tháng tới</span>
-              <strong style="color:${whatIfState.incomeDeltaPct < 0 ? '#FCA5A5' : '#86EFAC'};">${whatIfState.incomeDeltaPct >= 0 ? '+' : ''}${whatIfState.incomeDeltaPct}%</strong>
+              <strong id="whatIfIncomeVal" style="color:${whatIfState.incomeDeltaPct < 0 ? 'var(--ink-rose)' : 'var(--ink-green)'};">${parts.incPctStr}</strong>
             </div>
-            <input type="range" class="range-input" id="whatIfIncome" min="-50" max="50" step="5" value="${whatIfState.incomeDeltaPct}" />
+            <input type="range" class="range-input" id="whatIfIncome" min="-50" max="50" step="0.5" value="${whatIfState.incomeDeltaPct}" />
           </div>
 
           <div class="slider-group">
             <div class="slider-head">
               <span>Cắt giảm chi tiêu không thiết yếu</span>
-              <strong style="color:#7DD3FC;">-${whatIfState.expenseCutPct}%</strong>
+              <strong id="whatIfExpenseVal" style="color:var(--ink-cyan);">-${parts.expPctStr}</strong>
             </div>
-            <input type="range" class="range-input" id="whatIfExpense" min="0" max="40" step="5" value="${whatIfState.expenseCutPct}" />
+            <input type="range" class="range-input" id="whatIfExpense" min="0" max="40" step="0.5" value="${whatIfState.expenseCutPct}" />
           </div>
 
           <div class="slider-group">
             <div class="slider-head">
               <span>Khoản chi phát sinh đột xuất</span>
-              <strong style="color:#FDE68A;">${formatVND(whatIfState.shockCost)}</strong>
+              <strong id="whatIfShockVal" style="color:var(--ink-amber);">${formatVND(whatIfState.shockCost)}</strong>
             </div>
-            <input type="range" class="range-input" id="whatIfShock" min="0" max="15000000" step="1000000" value="${whatIfState.shockCost}" />
+            <input type="range" class="range-input" id="whatIfShock" min="0" max="15000000" step="100000" value="${whatIfState.shockCost}" />
           </div>
 
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -1458,17 +1719,14 @@
             <button type="button" class="btn btn-outline btn-sm" data-preset="reset" style="font-size:0.78rem; padding:0.42rem 0.72rem;">Mặc định</button>
           </div>
 
-          ${goalImpactHTML}
+          <div id="forecastGoalImpact">${parts.goalImpactHTML}</div>
         </article>
       </div>
 
       <!-- Recurring Cashflow Basis Table -->
-      <section class="dash-panel">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Các khoản thu/chi định kỳ tính vào dự báo (${forecastDays} ngày)</h2>
-            <p class="dash-panel-sub">Minh bạch nguồn dữ liệu cấu thành đường dự báo dòng tiền của bạn</p>
-          </div>
+          ${secTitle(`Các khoản thu/chi định kỳ tính vào dự báo (${forecastDays} ngày)`, 'Minh bạch nguồn dữ liệu cấu thành đường dự báo dòng tiền của bạn', 'amber', 'swap')}
         </div>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -1537,8 +1795,8 @@
             <td><strong>${esc(p.name)}</strong></td>
             <td>${esc(p.client)}</td>
             <td>${formatVND(p.contractValue)}</td>
-            <td style="color:#FCA5A5;">${formatVND(p.cost)}</td>
-            <td style="color:#4ADE80; font-weight:700;">${formatVND(profit)} (${margin}%)</td>
+            <td style="color:var(--ink-rose);">${formatVND(p.cost)}</td>
+            <td style="color:var(--ink-green); font-weight:700;">${formatVND(profit)} (${margin}%)</td>
             <td>
               <select class="dash-select-sm" data-proj-status="${p.id}">
                 ${['Đang thực hiện', 'Đã bàn giao', 'Hoàn tất']
@@ -1561,7 +1819,7 @@
             <td><code>${esc(inv.id)}</code></td>
             <td>
               <strong>${esc(inv.client)}</strong>
-              <div style="font-size:0.76rem; color:var(--text-muted);">${esc(inv.title)}${inv.remindedAt ? ` · <span style="color:#7DD3FC;">Đã nhắc ${inv.remindedAt}</span>` : ''}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">${esc(inv.title)}${inv.remindedAt ? ` · <span style="color:var(--ink-cyan);">Đã nhắc ${inv.remindedAt}</span>` : ''}</div>
             </td>
             <td>${inv.dueDate}</td>
             <td style="font-weight:700;">${formatVND(inv.amount)}</td>
@@ -1582,30 +1840,36 @@
 
     const contentHTML = `
       <section class="dash-kpi-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
-        <article class="kpi-card">
-          <div class="kpi-label">Tổng giá trị dự án (${projects.length} dự án)</div>
-          <div class="kpi-value" style="color:#7DD3FC;">${formatVND(totalContract)}</div>
-          <div class="kpi-sub">${clients.length} khách hàng đang quản lý</div>
+        <article class="kpi-card kpi-card--balance">
+          <div class="kpi-head">
+            <div class="kpi-label">Tổng giá trị dự án (${projects.length} dự án)</div>
+            <span class="kpi-icon kpi-icon--blue" aria-hidden="true">${DASH_ICONS.briefcase}</span>
+          </div>
+          <div class="kpi-value">${formatVND(totalContract)}</div>
+          <div class="kpi-sub kpi-pill kpi-sub--info">${clients.length} khách hàng đang quản lý</div>
         </article>
-        <article class="kpi-card kpi-card--highlight">
-          <div class="kpi-label">Tổng lợi nhuận ròng dự án</div>
-          <div class="kpi-value" style="color:#4ADE80;">${formatVND(totalProfit)}</div>
-          <div class="kpi-sub">Biên lợi nhuận TB: ${totalContract > 0 ? Math.round((totalProfit / totalContract) * 100) : 0}%</div>
+        <article class="kpi-card kpi-card--income">
+          <div class="kpi-head">
+            <div class="kpi-label">Tổng lợi nhuận ròng dự án</div>
+            <span class="kpi-icon kpi-icon--emerald" aria-hidden="true">${DASH_ICONS.spark}</span>
+          </div>
+          <div class="kpi-value">${formatVND(totalProfit)}</div>
+          <div class="kpi-sub kpi-pill kpi-sub--pos">Biên lợi nhuận TB: ${totalContract > 0 ? Math.round((totalProfit / totalContract) * 100) : 0}%</div>
         </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Công nợ chưa thu (Receivables)</div>
-          <div class="kpi-value" style="color:${overdueCount > 0 ? '#F87171' : '#FDE68A'};">${formatVND(unpaidAmount)}</div>
-          <div class="kpi-sub ${overdueCount > 0 ? 'kpi-sub--neg' : ''}">${overdueCount} hóa đơn quá hạn cần nhắc</div>
+        <article class="kpi-card ${overdueCount > 0 ? 'kpi-card--expense' : 'kpi-card--warn'}">
+          <div class="kpi-head">
+            <div class="kpi-label">Công nợ chưa thu (Receivables)</div>
+            <span class="kpi-icon ${overdueCount > 0 ? 'kpi-icon--rose' : 'kpi-icon--amber'}" aria-hidden="true">${DASH_ICONS.invoice}</span>
+          </div>
+          <div class="kpi-value">${formatVND(unpaidAmount)}</div>
+          <div class="kpi-sub kpi-pill ${overdueCount > 0 ? 'kpi-sub--neg' : 'kpi-sub--warn'}">${overdueCount} hóa đơn quá hạn cần nhắc</div>
         </article>
       </section>
 
       <!-- Invoices & Receivables -->
-      <section class="dash-panel" style="margin-bottom:1.35rem;">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Invoice &amp; Công nợ khách hàng</h2>
-            <p class="dash-panel-sub">Tạo hóa đơn mới, xem/in PDF, gửi nhắc nợ và ghi nhận thu tiền tự động vào ví</p>
-          </div>
+          ${secTitle('Invoice &amp; Công nợ khách hàng', 'Tạo hóa đơn mới, xem/in PDF, gửi nhắc nợ và ghi nhận thu tiền tự động vào ví', 'rose', 'invoice')}
           <button type="button" class="btn btn-primary btn-sm" id="toggleAddInvBtn">+ Tạo Invoice</button>
         </div>
 
@@ -1651,12 +1915,9 @@
       </section>
 
       <!-- Projects & Profitability -->
-      <section class="dash-panel" style="margin-bottom:1.35rem;">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Quản lý dự án &amp; Lợi nhuận</h2>
-            <p class="dash-panel-sub">Tự động tính lợi nhuận ròng (Giá trị hợp đồng − Chi phí phát sinh)</p>
-          </div>
+          ${secTitle('Quản lý dự án &amp; Lợi nhuận', 'Tự động tính lợi nhuận ròng (Giá trị hợp đồng − Chi phí phát sinh)', 'emerald', 'briefcase')}
           <button type="button" class="btn btn-primary btn-sm" id="toggleAddProjBtn">+ Thêm dự án</button>
         </div>
 
@@ -1702,12 +1963,9 @@
       </section>
 
       <!-- Clients Directory -->
-      <section class="dash-panel">
+      <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          <div>
-            <h2 class="dash-panel-title">Danh sách khách hàng (Clients)</h2>
-            <p class="dash-panel-sub">Lưu trữ thông tin liên hệ và lịch sử hợp tác</p>
-          </div>
+          ${secTitle('Danh sách khách hàng (Clients)', 'Lưu trữ thông tin liên hệ và lịch sử hợp tác', 'violet', 'users')}
           <button type="button" class="btn btn-primary btn-sm" id="toggleAddClientBtn">+ Thêm khách hàng</button>
         </div>
 
@@ -1768,6 +2026,7 @@
      RENDER ROUTER & DYNAMIC EVENTS
      ======================================================================== */
   function render() {
+    closeBarPopover();
     currentUser = Auth.getCurrentUser();
     userData = Auth.getUserData(currentUser.email);
     renderHeaderAndSidebar();
@@ -1798,16 +2057,40 @@
   }
 
   function bindDynamicEvents() {
-    // Overview period selector & print report
-    viewContainer.querySelectorAll('[data-period]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        overviewPeriod = btn.dataset.period;
+    // Overview 3-control time filter (Year + Month + Full Year)
+    const yearSel = document.getElementById('overviewYearSelect');
+    if (yearSel) {
+      yearSel.addEventListener('change', () => {
+        overviewYear = parseInt(yearSel.value, 10) || 2026;
         render();
       });
-    });
+    }
+
+    const monthSel = document.getElementById('overviewMonthSelect');
+    if (monthSel) {
+      monthSel.addEventListener('change', () => {
+        const mo = parseInt(monthSel.value, 10);
+        if (!mo) return;
+        overviewMonth = mo;
+        overviewMode = 'month';
+        barChartHalf = mo <= 6 ? 'h1' : 'h2';
+        render();
+      });
+    }
+
+    const allYearBtn = document.getElementById('overviewAllYearBtn');
+    if (allYearBtn) {
+      allYearBtn.addEventListener('click', () => {
+        overviewMode = 'year';
+        render();
+      });
+    }
 
     const printReportBtn = document.getElementById('printReportBtn');
     if (printReportBtn) printReportBtn.addEventListener('click', () => window.print());
+
+    // Overview Bar Chart Interactive Hover-Dwell (1.05s) + Tap Detail Popover
+    bindBarChartPopover();
 
     viewContainer.querySelectorAll('[data-goto-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2207,9 +2490,9 @@
     const sExp = document.getElementById('whatIfExpense');
     const sShock = document.getElementById('whatIfShock');
     if (sInc && sExp && sShock) {
-      sInc.addEventListener('input', (e) => { whatIfState.incomeDeltaPct = Number(e.target.value); render(); });
-      sExp.addEventListener('input', (e) => { whatIfState.expenseCutPct = Number(e.target.value); render(); });
-      sShock.addEventListener('input', (e) => { whatIfState.shockCost = Number(e.target.value); render(); });
+      sInc.addEventListener('input', (e) => { whatIfState.incomeDeltaPct = Number(e.target.value); updateForecastLive(); });
+      sExp.addEventListener('input', (e) => { whatIfState.expenseCutPct = Number(e.target.value); updateForecastLive(); });
+      sShock.addEventListener('input', (e) => { whatIfState.shockCost = Number(e.target.value); updateForecastLive(); });
 
       viewContainer.querySelectorAll('[data-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2218,7 +2501,10 @@
           else if (p === 'shock') { whatIfState.incomeDeltaPct = -10; whatIfState.expenseCutPct = 5; whatIfState.shockCost = 10000000; }
           else if (p === 'optimize') { whatIfState.incomeDeltaPct = 10; whatIfState.expenseCutPct = 20; whatIfState.shockCost = 0; }
           else { whatIfState.incomeDeltaPct = 0; whatIfState.expenseCutPct = 0; whatIfState.shockCost = 0; }
-          render();
+          sInc.value = whatIfState.incomeDeltaPct;
+          sExp.value = whatIfState.expenseCutPct;
+          sShock.value = whatIfState.shockCost;
+          updateForecastLive();
         });
       });
     }
@@ -2550,8 +2836,409 @@
   });
 
   /* ========================================================================
-     SIDEBAR NAVIGATION, MOBILE DRAWER & LOGOUT
+     INTERACTIVE BAR CHART: HOVER TOOLTIP + CLICK/TAP MONTH DETAIL POPOVER
      ======================================================================== */
+  let barActiveEl = null;
+  let barPopoverOpen = false;
+
+  function ensureBarPopoverNodes() {
+    let quickTip = document.getElementById('barQuickTip');
+    if (!quickTip) {
+      quickTip = document.createElement('div');
+      quickTip.id = 'barQuickTip';
+      quickTip.className = 'bar-quick-tip';
+      quickTip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(quickTip);
+    }
+
+    let backdrop = document.getElementById('barPopoverBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'barPopoverBackdrop';
+      backdrop.className = 'bar-popover-backdrop';
+      backdrop.addEventListener('click', () => closeBarPopover());
+      document.body.appendChild(backdrop);
+    }
+
+    let popover = document.getElementById('barDetailPopover');
+    if (!popover) {
+      popover = document.createElement('div');
+      popover.id = 'barDetailPopover';
+      popover.className = 'bar-detail-popover';
+      popover.setAttribute('role', 'dialog');
+      popover.setAttribute('aria-label', 'Chi tiết Thu Chi theo tháng');
+      document.body.appendChild(popover);
+    }
+
+    return { quickTip, backdrop, popover };
+  }
+
+  function hideBarQuickTip() {
+    const quickTip = document.getElementById('barQuickTip');
+    if (quickTip) quickTip.classList.remove('is-visible');
+  }
+
+  function clearBarHoverClasses() {
+    const chart = document.getElementById('overviewBarChart');
+    if (chart) {
+      chart.classList.remove('has-hover');
+      chart.querySelectorAll('.bar-group').forEach((g) => {
+        g.classList.remove('is-hovered', 'is-active');
+      });
+    }
+  }
+
+  function closeBarPopover() {
+    barPopoverOpen = false;
+    barActiveEl = null;
+
+    hideBarQuickTip();
+    clearBarHoverClasses();
+
+    const popover = document.getElementById('barDetailPopover');
+    const backdrop = document.getElementById('barPopoverBackdrop');
+    if (popover) popover.classList.remove('is-open');
+    if (backdrop) backdrop.classList.remove('is-open');
+  }
+
+  function buildMonthPopoverHTML(monthNum) {
+    const m = computeMetrics();
+    const idx = m.history.findIndex((h) => parseInt(String(h.month).replace(/\D/g, ''), 10) === monthNum);
+    const cur = idx >= 0 ? m.history[idx] : { month: `T${monthNum}`, income: 0, expense: 0 };
+    const prev = idx > 0 ? m.history[idx - 1] : null;
+
+    const inc = Number(cur.income || 0);
+    const exp = Number(cur.expense || 0);
+    const net = inc - exp;
+    const savingsPct = inc > 0 ? Math.max(0, Math.round((net / inc) * 100)) : 0;
+    const totalFlow = Math.max(1, inc + exp);
+    const incRatio = Math.round((inc / totalFlow) * 100);
+    const expRatio = 100 - incRatio;
+
+    const incMoM = prev && prev.income > 0 ? Math.round(((inc - prev.income) / prev.income) * 100) : null;
+    const expMoM = prev && prev.expense > 0 ? Math.round(((exp - prev.expense) / prev.expense) * 100) : null;
+    const prevNet = prev ? prev.income - prev.expense : null;
+    const netDelta = prevNet !== null ? net - prevNet : null;
+
+    // Real itemized transactions for YYYY-MM
+    const ymKey = `${overviewYear}-${String(monthNum).padStart(2, '0')}`;
+    const monthTx = userData.transactions.filter((t) => getMonthFromTx(t) === ymKey);
+
+    const incByCat = {};
+    const expByCat = {};
+    monthTx.forEach((t) => {
+      if (t.type === 'income') incByCat[t.category] = (incByCat[t.category] || 0) + Number(t.amount || 0);
+      else expByCat[t.category] = (expByCat[t.category] || 0) + Number(t.amount || 0);
+    });
+
+    let incList = Object.entries(incByCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    // Fallback to real 6-month per-source breakdown (2026 T7..T12) when itemized tx aren't stored
+    if (incList.length === 0 && overviewYear === 2026 && monthNum >= 7 && monthNum <= 12) {
+      const seriesIdx = monthNum - 7;
+      incList = userData.incomeSources
+        .map((src) => [src.name, Number((src.monthlyBreakdown && src.monthlyBreakdown[seriesIdx]) || 0)])
+        .filter(([, amt]) => amt > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+    }
+
+    const expList = Object.entries(expByCat).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+    // Active half-year average reference for older history months
+    const activeHalfSlice = barChartHalf === 'h1' ? m.history.slice(0, 6) : m.history.slice(6, 12);
+    const activeHalfLabel = barChartHalf === 'h1' ? `T1–T6/${overviewYear}` : `T7–T12/${overviewYear}`;
+    const avgInc = Math.round(activeHalfSlice.reduce((s, h) => s + h.income, 0) / Math.max(1, activeHalfSlice.length));
+    const avgExp = Math.round(activeHalfSlice.reduce((s, h) => s + h.expense, 0) / Math.max(1, activeHalfSlice.length));
+
+    const incBreakdownHTML = incList.length
+      ? `
+        <div class="bp-section">
+          <div class="bp-section-title">Nguồn thu chính (${incList.length})</div>
+          <div class="bp-list">
+            ${incList
+              .map(([name, amt]) => {
+                const share = inc > 0 ? Math.round((amt / inc) * 100) : 0;
+                return `
+                  <div class="bp-item">
+                    <div class="bp-item-left">
+                      <span class="donut-dot" style="background:#34D399; margin-right:0;"></span>
+                      <span class="bp-item-name">${esc(name)}</span>
+                    </div>
+                    <span class="bp-item-amt" style="color:#34D399;">+${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:#94A3B8;">(${share}%)</span></span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>`
+      : '';
+
+    const expBreakdownHTML = expList.length
+      ? `
+        <div class="bp-section">
+          <div class="bp-section-title">Top danh mục chi tiêu (${expList.length})</div>
+          <div class="bp-list">
+            ${expList
+              .map(([name, amt], i) => {
+                const share = exp > 0 ? Math.round((amt / exp) * 100) : 0;
+                const dotColor = getCategoryColor(name, i);
+                return `
+                  <div class="bp-item">
+                    <div class="bp-item-left">
+                      <span class="donut-dot" style="background:${dotColor}; margin-right:0;"></span>
+                      <span class="bp-item-name">${esc(name)}</span>
+                    </div>
+                    <span class="bp-item-amt" style="color:#FB7185;">-${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:#94A3B8;">(${share}%)</span></span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>`
+      : `
+        <div class="bp-section">
+          <div class="bp-section-title">So với trung bình ${activeHalfLabel}</div>
+          <div class="bp-note">
+            Thu TB: <strong style="color:var(--ink-strong);">${formatVND(avgInc)}</strong> (${inc >= avgInc ? `<span style="color:var(--ink-green);">+${formatShortTr(inc - avgInc)}</span>` : `<span style="color:var(--ink-rose);">-${formatShortTr(avgInc - inc)}</span>`}) ·
+            Chi TB: <strong style="color:var(--ink-strong);">${formatVND(avgExp)}</strong> (${exp <= avgExp ? `<span style="color:var(--ink-green);">-${formatShortTr(avgExp - exp)}</span>` : `<span style="color:var(--ink-amber);">+${formatShortTr(exp - avgExp)}</span>`}).
+          </div>
+        </div>`;
+
+    return `
+      <div class="bp-head">
+        <div>
+          <h3 class="bp-title">Chi tiết Thu – Chi Tháng ${monthNum}/${overviewYear}</h3>
+          <p class="bp-subtitle">${monthTx.length > 0 ? `${monthTx.length} giao dịch đã ghi nhận` : 'Dữ liệu tổng hợp theo tháng'}</p>
+        </div>
+        <button type="button" class="bp-close" id="closeBarPopoverBtn" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="bp-metrics">
+        <div class="bp-metric bp-metric--in">
+          <span class="bp-metric-label">Tổng Thu</span>
+          <span class="bp-metric-val" style="color:var(--ink-green);">${formatVND(inc)}</span>
+          ${incMoM !== null ? `<span class="bp-metric-sub" style="color:${incMoM >= 0 ? 'var(--ink-green)' : 'var(--ink-rose)'};">${incMoM >= 0 ? '▲ +' : '▼ '}${incMoM}% vs T${monthNum - 1}</span>` : ''}
+        </div>
+        <div class="bp-metric bp-metric--out">
+          <span class="bp-metric-label">Tổng Chi</span>
+          <span class="bp-metric-val" style="color:var(--ink-rose);">${formatVND(exp)}</span>
+          ${expMoM !== null ? `<span class="bp-metric-sub" style="color:${expMoM <= 0 ? 'var(--ink-green)' : 'var(--ink-amber)'};">${expMoM > 0 ? '▲ +' : '▼ '}${expMoM}% vs T${monthNum - 1}</span>` : ''}
+        </div>
+        <div class="bp-metric bp-metric--net">
+          <span class="bp-metric-label">Dòng tiền ròng</span>
+          <span class="bp-metric-val" style="color:${net >= 0 ? 'var(--ink-indigo)' : 'var(--ink-rose)'};">${net >= 0 ? '+' : ''}${formatVND(net)}</span>
+          <span class="bp-metric-sub" style="color:${savingsPct >= 20 ? 'var(--ink-green)' : 'var(--ink-amber)'};">Tiết kiệm ${savingsPct}%</span>
+        </div>
+      </div>
+
+      <div class="bp-compare-box">
+        <div class="bp-compare-head">
+          <span>Tỷ trọng Thu <strong style="color:#34D399;">${incRatio}%</strong></span>
+          <span>Chi <strong style="color:#FB7185;">${expRatio}%</strong></span>
+        </div>
+        <div class="bp-ratio-bar" aria-hidden="true">
+          <span class="bp-ratio-in" style="width:${incRatio}%"></span>
+          <span class="bp-ratio-out" style="width:${expRatio}%"></span>
+        </div>
+        ${
+          netDelta !== null
+            ? `<div class="bp-mom-row">
+                <span>So với dòng tiền ròng Tháng ${monthNum - 1}:</span>
+                <strong style="color:${netDelta >= 0 ? '#34D399' : '#FB7185'};">${netDelta >= 0 ? '+' : ''}${formatVND(netDelta)}</strong>
+              </div>`
+            : ''
+        }
+      </div>
+
+      ${incBreakdownHTML}
+      ${expBreakdownHTML}
+    `;
+  }
+
+  function positionBarPopover(popover, anchorEl) {
+    if (window.innerWidth <= 640) {
+      popover.style.left = '';
+      popover.style.top = '';
+      return;
+    }
+
+    const r = anchorEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pw = popover.offsetWidth || 400;
+    const ph = popover.offsetHeight || 380;
+    const margin = 16;
+    const gap = 14;
+
+    let left;
+    if (r.right + gap + pw <= vw - margin) {
+      left = r.right + gap;
+    } else if (r.left - gap - pw >= margin) {
+      left = r.left - gap - pw;
+    } else {
+      left = Math.max(margin, Math.min(vw - pw - margin, r.left + r.width / 2 - pw / 2));
+    }
+
+    let top = r.top + r.height / 2 - ph / 2;
+    top = Math.max(margin, Math.min(vh - ph - margin, top));
+
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+  }
+
+  function openMonthPopover(monthNum, groupEl, showBackdrop = false) {
+    const { backdrop, popover } = ensureBarPopoverNodes();
+    const chart = document.getElementById('overviewBarChart');
+    hideBarQuickTip();
+
+    if (chart) {
+      chart.classList.add('has-hover');
+      chart.querySelectorAll('.bar-group').forEach((g) => {
+        g.classList.remove('is-hovered', 'is-active');
+      });
+    }
+    groupEl.classList.add('is-active');
+    barActiveEl = groupEl;
+    barPopoverOpen = true;
+
+    popover.innerHTML = buildMonthPopoverHTML(monthNum);
+    const closeBtn = document.getElementById('closeBarPopoverBtn');
+    if (closeBtn) closeBtn.addEventListener('click', () => closeBarPopover());
+
+    positionBarPopover(popover, groupEl);
+    popover.classList.add('is-open');
+    if (showBackdrop || window.innerWidth <= 640) {
+      backdrop.classList.add('is-open');
+    } else {
+      backdrop.classList.remove('is-open');
+    }
+  }
+
+  function showBarQuickTip(monthNum, groupEl) {
+    const { quickTip } = ensureBarPopoverNodes();
+    const m = computeMetrics();
+    const cur = m.history.find((h) => parseInt(String(h.month).replace(/\D/g, ''), 10) === monthNum);
+    if (!cur) return;
+
+    quickTip.innerHTML = `
+      <strong>Tháng ${monthNum}/${overviewYear}</strong> ·
+      <span style="color:var(--ink-green);">Thu ${formatShortTr(cur.income)}</span> ·
+      <span style="color:var(--ink-rose);">Chi ${formatShortTr(cur.expense)}</span>
+      <span class="bar-quick-tip-sub">Bấm để xem chi tiết</span>
+    `;
+
+    const r = groupEl.getBoundingClientRect();
+    const cx = Math.max(120, Math.min(window.innerWidth - 120, r.left + r.width / 2));
+    const top = Math.max(12, r.top - 52);
+    quickTip.style.left = `${Math.round(cx)}px`;
+    quickTip.style.top = `${Math.round(top)}px`;
+    quickTip.classList.add('is-visible');
+  }
+
+  function bindBarChartPopover() {
+    const panel = document.getElementById('barChartPanel');
+    const halfToggleBtn = document.getElementById('toggleBarHalfBtn');
+    if (panel && halfToggleBtn) {
+      halfToggleBtn.addEventListener('click', () => {
+        barChartHalf = barChartHalf === 'h1' ? 'h2' : 'h1';
+        closeBarPopover();
+        panel.innerHTML = buildBarChartPanelInnerHTML(computeMetrics());
+        bindBarChartPopover();
+      });
+    }
+
+    const chart = document.getElementById('overviewBarChart');
+    if (!chart) return;
+
+    const groups = chart.querySelectorAll('.bar-group');
+    groups.forEach((groupEl) => {
+      const monthNum = parseInt(groupEl.dataset.barMonth, 10);
+
+      groupEl.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        chart.classList.add('has-hover');
+        groups.forEach((g) => g.classList.remove('is-hovered'));
+        groupEl.classList.add('is-hovered');
+
+        if (!(barPopoverOpen && barActiveEl === groupEl)) {
+          showBarQuickTip(monthNum, groupEl);
+        }
+      });
+
+      groupEl.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
+        groupEl.classList.remove('is-hovered');
+        hideBarQuickTip();
+        if (!barPopoverOpen) {
+          chart.classList.remove('has-hover');
+        }
+      });
+
+      groupEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isMobile = window.innerWidth <= 640 || e.pointerType === 'touch';
+        if (barPopoverOpen && barActiveEl === groupEl) {
+          closeBarPopover();
+        } else {
+          openMonthPopover(monthNum, groupEl, isMobile);
+        }
+      });
+
+      groupEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openMonthPopover(monthNum, groupEl, window.innerWidth <= 640);
+        }
+      });
+    });
+  }
+
+  // Global Esc & outside click dismissal (bound once)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && barPopoverOpen) closeBarPopover();
+  });
+  document.addEventListener('click', (e) => {
+    if (!barPopoverOpen) return;
+    const popover = document.getElementById('barDetailPopover');
+    if (popover && !popover.contains(e.target) && !e.target.closest('.bar-group')) {
+      closeBarPopover();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (barPopoverOpen && barActiveEl) {
+      const popover = document.getElementById('barDetailPopover');
+      if (popover) positionBarPopover(popover, barActiveEl);
+    }
+  });
+
+  /* ========================================================================
+     SIDEBAR NAVIGATION, COLLAPSE TOGGLE, MOBILE DRAWER & LOGOUT
+     ======================================================================== */
+  const dashLayout = document.getElementById('dashLayout');
+  const toggleSidebarCollapseBtn = document.getElementById('toggleSidebarCollapseBtn');
+
+  function applySidebarCollapsed(collapsed) {
+    if (!dashLayout) return;
+    dashLayout.classList.toggle('is-sidebar-collapsed', collapsed);
+    if (toggleSidebarCollapseBtn) {
+      toggleSidebarCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+      toggleSidebarCollapseBtn.setAttribute('aria-label', collapsed ? 'Mở rộng thanh menu' : 'Thu gọn thanh menu');
+      toggleSidebarCollapseBtn.title = collapsed ? 'Mở rộng menu' : 'Thu gọn menu';
+    }
+  }
+
+  if (localStorage.getItem('finflow_sidebar_collapsed') === '1') {
+    applySidebarCollapsed(true);
+  }
+
+  if (toggleSidebarCollapseBtn) {
+    toggleSidebarCollapseBtn.addEventListener('click', () => {
+      const next = !dashLayout.classList.contains('is-sidebar-collapsed');
+      applySidebarCollapsed(next);
+      localStorage.setItem('finflow_sidebar_collapsed', next ? '1' : '0');
+    });
+  }
+
   document.querySelectorAll('.dash-nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab;

@@ -17,17 +17,38 @@
   --border-glow: rgba(99, 102, 241, 0.42);
   --border-cyan: rgba(56, 189, 248, 0.35);
 
-  /* Trạng thái dữ liệu tài chính */
-  --status-success: #22C55E;
+  /* Trạng thái dữ liệu tài chính & bảng màu ngữ nghĩa mở rộng */
+  --status-success: #10B981;
+  --status-success-light: #34D399;
   --status-warning: #F59E0B;
-  --status-danger: #EF4444;
+  --status-warning-light: #FBBF24;
+  --status-danger: #F43F5E;
+  --status-danger-light: #FB7185;
   --status-mint: #5EEAD4;
+  --sem-blue: #3B82F6;
+  --sem-cyan: #38BDF8;
+  --sem-violet: #8B5CF6;
+  --sem-fuchsia: #EC4899;
+  --sem-gold: #FBBF24;
+  --surface-neutral: #0F172A;
+
+  /* Semantic Ink & Inset Tokens (Theme-Aware for JS & Components) */
+  --ink-strong: #FFFFFF;
+  --ink-body: #E2E8F0;
+  --ink-cyan: #7DD3FC;
+  --ink-green: #4ADE80;
+  --ink-rose: #FCA5A5;
+  --ink-amber: #FDE68A;
+  --ink-indigo: #A5B4FC;
+  --surface-inset: rgba(7, 11, 26, 0.62);
+  --surface-elevated: rgba(15, 23, 42, 0.94);
 
   /* Gradients tham chiếu từ Button reference & Lineartext reference */
   --gradient-cta: linear-gradient(90deg, #6366F1 0%, #4F8BF5 50%, #5CE1D4 100%);
   --gradient-cta-hover: linear-gradient(90deg, #7477F6 0%, #5B96FA 50%, #72EDE0 100%);
   --gradient-text: linear-gradient(90deg, #6D28D9 0%, #4F6AF5 48%, #38BDF8 100%);
   --gradient-text-soft: linear-gradient(90deg, #818CF8 0%, #38BDF8 60%, #5EEAD4 100%);
+  --gradient-hero-accent: linear-gradient(90deg, #6366F1 0%, #4F8BF5 45%, #4EE3C1 100%);
   --gradient-card-border: linear-gradient(145deg, rgba(99, 102, 241, 0.45), rgba(56, 189, 248, 0.25), rgba(26, 107, 120, 0.35));
 
   /* Font chữ */
@@ -60,4 +81,64 @@
   --header-height: 76px;
   --transition-fast: 0.2s ease;
   --transition-base: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   FinFlow Light Mode Tokens (Synced with references/moodboard/Moodboard light mod.png)
+   ========================================================================== */
+:root[data-theme="light"] {
+  /* Core Moodboard Light Palette */
+  --bg-dark: #F4F7FB;
+  --bg-indigo: #E0F2FE;
+  --bg-teal: #CCFBF1;
+  --primary-blue: #2563EB;
+  --accent-cyan: #0EA5E9;
+  --accent-violet: #6366F1;
+  --text-white: #0F172A;
+  --text-muted: #64748B;
+
+  /* Elevated White Surfaces & Soft Borders */
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --bg-surface-strong: #FFFFFF;
+  --bg-card-glass: rgba(255, 255, 255, 0.88);
+  --border-subtle: rgba(148, 163, 184, 0.26);
+  --border-glow: rgba(37, 99, 235, 0.28);
+  --border-cyan: rgba(14, 165, 233, 0.34);
+
+  /* Semantic Status & High-Contrast Light Inks */
+  --status-success: #10B981;
+  --status-success-light: #059669;
+  --status-warning: #D97706;
+  --status-warning-light: #B45309;
+  --status-danger: #F43F5E;
+  --status-danger-light: #E11D48;
+  --status-mint: #0D9488;
+  --sem-blue: #2563EB;
+  --sem-cyan: #0EA5E9;
+  --sem-violet: #6366F1;
+  --sem-fuchsia: #DB2777;
+  --sem-gold: #D97706;
+  --surface-neutral: #F1F5F9;
+
+  --ink-strong: #0F172A;
+  --ink-body: #334155;
+  --ink-cyan: #0284C7;
+  --ink-green: #059669;
+  --ink-rose: #E11D48;
+  --ink-amber: #B45309;
+  --ink-indigo: #4F46E5;
+  --surface-inset: #F1F5F9;
+  --surface-elevated: #FFFFFF;
+
+  /* Light Mode Gradients & Airy Elevation Shadows */
+  --gradient-cta: linear-gradient(90deg, #2563EB 0%, #3B82F6 52%, #0EA5E9 100%);
+  --gradient-cta-hover: linear-gradient(90deg, #1D4ED8 0%, #2563EB 52%, #0284C7 100%);
+  --gradient-text: linear-gradient(90deg, #4338CA 0%, #1D4ED8 52%, #0369A1 100%);
+  --gradient-text-soft: linear-gradient(90deg, #4338CA 0%, #1D4ED8 52%, #0F766E 100%);
+  --gradient-hero-accent: linear-gradient(90deg, #4338CA 0%, #1D4ED8 50%, #0F766E 100%);
+  --gradient-card-border: linear-gradient(145deg, rgba(37, 99, 235, 0.24), rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.22));
+
+  --shadow-cta: 0 8px 22px rgba(37, 99, 235, 0.26), 0 2px 8px rgba(14, 165, 233, 0.18);
+  --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-glow-blue: 0 8px 28px rgba(37, 99, 235, 0.14);
 }

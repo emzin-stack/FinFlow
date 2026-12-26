@@ -275,7 +275,7 @@
       </div>
       ${
         plan.discount > 0
-          ? `<div class="summary-row"><span class="text-muted">Ưu đãi gói năm (-20%)</span><strong style="color:#86EFAC;">-${Auth.formatVND(plan.discount)}</strong></div>`
+          ? `<div class="summary-row"><span class="text-muted">Ưu đãi gói năm (-20%)</span><strong style="color:var(--ink-green);">-${Auth.formatVND(plan.discount)}</strong></div>`
           : ''
       }
       <div class="summary-row">
@@ -285,7 +285,7 @@
 
       <div class="summary-total">
         <span style="font-weight:600;">Tổng thanh toán</span>
-        <strong style="font-size:1.5rem; color:#7DD3FC;">${Auth.formatVND(plan.amount)}</strong>
+        <strong style="font-size:1.5rem; color:var(--ink-cyan);">${Auth.formatVND(plan.amount)}</strong>
       </div>
 
       <ul class="pricing-list" style="padding:0; gap:0.72rem; margin-bottom:0; font-size:0.84rem;">
@@ -409,7 +409,7 @@
           </div>
 
           <div class="receipt-box">
-            <div class="receipt-line"><span class="text-muted">Trạng thái</span><strong style="color:#86EFAC;">Đã kích hoạt</strong></div>
+            <div class="receipt-line"><span class="text-muted">Trạng thái</span><strong style="color:var(--ink-green);">Đã kích hoạt</strong></div>
             <div class="receipt-line"><span class="text-muted">Chu kỳ gói</span><strong>${cycleName}</strong></div>
             ${currentUser.activatedAt ? `<div class="receipt-line"><span class="text-muted">Ngày kích hoạt</span><span>${esc(currentUser.activatedAt)}</span></div>` : ''}
             ${currentUser.paymentMethod ? `<div class="receipt-line"><span class="text-muted">Phương thức</span><span>${esc(currentUser.paymentMethod)}</span></div>` : ''}
@@ -450,7 +450,7 @@
           </button>
         </div>
 
-        <div style="padding:1rem 1.15rem; border-radius:14px; background:rgba(26,107,120,0.18); border:1px solid rgba(56,189,248,0.28); font-size:0.85rem; color:#E2E8F0; line-height:1.6;">
+        <div style="padding:1rem 1.15rem; border-radius:14px; background:rgba(14,165,233,0.1); border:1px solid rgba(14,165,233,0.28); font-size:0.85rem; color:var(--ink-body); line-height:1.6;">
           Toàn bộ dữ liệu thu chi, ví, ngân sách và mục tiêu bạn đã nhập ở gói <strong>Free</strong> sẽ được giữ nguyên 100% sau khi nâng cấp.
         </div>
 
@@ -532,7 +532,7 @@
               ${
                 state.expired
                   ? `<div class="qr-expired-overlay">
-                      <strong style="color:#FCA5A5; font-size:0.9rem;">Mã QR đã hết hạn</strong>
+                      <strong style="color:var(--ink-rose); font-size:0.9rem;">Mã QR đã hết hạn</strong>
                       <p class="text-muted" style="font-size:0.76rem;">Vui lòng tạo mã mới để tiếp tục thanh toán an toàn.</p>
                       <button type="button" class="btn btn-primary btn-sm" id="regenQrBtn">Tạo mã QR mới</button>
                     </div>`
@@ -576,7 +576,7 @@
             <div class="copy-row">
               <div>
                 <span class="copy-row-label">Số tiền chính xác</span>
-                <span class="copy-row-val" style="color:#7DD3FC;">${Auth.formatVND(plan.amount)}</span>
+                <span class="copy-row-val" style="color:var(--ink-cyan);">${Auth.formatVND(plan.amount)}</span>
               </div>
               <button type="button" class="copy-btn" data-copy="${plan.amount}">Sao chép</button>
             </div>
@@ -584,7 +584,7 @@
             <div class="copy-row" style="border-color:rgba(56,189,248,0.4);">
               <div>
                 <span class="copy-row-label">Nội dung chuyển khoản (bắt buộc)</span>
-                <span class="copy-row-val" style="color:#FDE68A; font-family:ui-monospace, Menlo, monospace;">${esc(state.orderCode)}</span>
+                <span class="copy-row-val" style="color:var(--ink-amber); font-family:ui-monospace, Menlo, monospace;">${esc(state.orderCode)}</span>
               </div>
               <button type="button" class="copy-btn" data-copy="${esc(state.orderCode)}">Sao chép</button>
             </div>
@@ -607,7 +607,7 @@
         <div class="verify-stage">
           <div class="verify-spinner" aria-hidden="true"></div>
           <h2 class="checkout-step-title">Đang xác minh giao dịch...</h2>
-          <p id="verifyStatusText" style="color:#7DD3FC; font-weight:600; font-size:0.95rem; margin-bottom:0.55rem;">
+          <p id="verifyStatusText" style="color:var(--ink-cyan); font-weight:600; font-size:0.95rem; margin-bottom:0.55rem;">
             Đang kết nối cổng thanh toán ${esc(method.shortLabel)}...
           </p>
           <p class="text-muted" style="font-size:0.84rem;">
@@ -632,14 +632,14 @@
             <div class="receipt-line"><span class="text-muted">Mã giao dịch</span><code>${esc(state.orderCode)}</code></div>
             <div class="receipt-line"><span class="text-muted">Gói dịch vụ</span><strong>${plan.name}</strong></div>
             <div class="receipt-line"><span class="text-muted">Phương thức</span><span>${esc(method.label)}</span></div>
-            <div class="receipt-line"><span class="text-muted">Số tiền</span><strong style="color:#7DD3FC;">${Auth.formatVND(plan.amount)}</strong></div>
+            <div class="receipt-line"><span class="text-muted">Số tiền</span><strong style="color:var(--ink-cyan);">${Auth.formatVND(plan.amount)}</strong></div>
             <div class="receipt-line"><span class="text-muted">Thời gian kích hoạt</span><span>${esc(state.activatedAtStr)}</span></div>
             <div class="receipt-line"><span class="text-muted">Biên lai gửi tới</span><span>${esc(state.payerEmail)}</span></div>
           </div>
 
           ${
             isFreeDemo
-              ? `<p class="text-muted" style="font-size:0.79rem; max-width:460px; margin:0 auto 1.35rem; padding:0.7rem 0.9rem; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); color:#FDE68A;">
+              ? `<p class="text-muted" style="font-size:0.79rem; max-width:460px; margin:0 auto 1.35rem; padding:0.7rem 0.9rem; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); color:var(--ink-amber);">
                   Lưu ý minh họa: Bạn đang test nâng cấp trên tài khoản mẫu Free. Khi bấm <strong>Đăng xuất</strong>, tài khoản này sẽ tự động reset về trạng thái Free ban đầu.
                 </p>`
               : ''
