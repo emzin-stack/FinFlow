@@ -211,10 +211,10 @@
 
   function renderSparklineSVG(history) {
     const W = 520;
-    const H = 152;
+    const H = 128;
     const padX = 24;
-    const padTop = 18;
-    const padBottom = 30;
+    const padTop = 14;
+    const padBottom = 24;
     const plotW = W - padX * 2;
     const plotH = H - padTop - padBottom;
 
@@ -745,25 +745,38 @@
     modal.classList.remove('is-open');
   }
 
-  document.getElementById('homeAddTxBtn').addEventListener('click', openTxModal);
+  const homeAddTxBtn = document.getElementById('homeAddTxBtn');
+  homeAddTxBtn.addEventListener('click', openTxModal);
   document.getElementById('closeHomeTxModal').addEventListener('click', closeTxModal);
   document.getElementById('cancelHomeTxModal').addEventListener('click', closeTxModal);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeTxModal();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+      closeTxModal();
+      if (homeAddTxBtn) homeAddTxBtn.focus();
+    }
+  });
   txType.addEventListener('change', populateTxModal);
   txCategory.addEventListener('change', () => syncCustomUI(true));
+
+  const homeTxAmountInput = document.getElementById('homeTxAmount');
+  if (homeTxAmountInput) Auth.bindMoneyInput(homeTxAmountInput);
 
   txForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const type = txType.value;
     const title = document.getElementById('homeTxTitle').value.trim();
-    const amount = Number(document.getElementById('homeTxAmount').value);
+    const amount = Auth.parseMoneyInput(homeTxAmountInput ? homeTxAmountInput.value : 0);
     const date = document.getElementById('homeTxDate').value;
     let category = txCategory.value;
     const walletName = txWallet.value;
     const recurring = document.getElementById('homeTxRecurring').checked;
-    if (!title || !amount || amount <= 0) return;
+    if (!title || !amount || amount < 1000) {
+      showToast('Vui lòng nhập mô tả và số tiền hợp lệ (tối thiểu 1.000đ).');
+      return;
+    }
 
     if (isOtherVal(category)) {
       const group = type === 'income' ? 'income' : 'expense';

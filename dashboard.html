@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B1A" />
   <title>FinFlow — Dashboard Quản lý Tài chính</title>
   <meta name="description" content="Bảng điều khiển quản lý tài chính cá nhân, phân tích nguồn thu và dự báo dòng tiền FinFlow." />
   <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
@@ -21,6 +22,7 @@
   <link rel="stylesheet" href="css/light-mode.css" />
 </head>
 <body class="dash-body">
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
   <div class="dash-backdrop" id="dashBackdrop"></div>
 
   <div class="dash-layout is-sidebar-collapsed" id="dashLayout">
@@ -85,6 +87,13 @@
           </span>
           <span class="dash-nav-tag" id="tagFreelancer">★ Partner</span>
         </button>
+
+        <button type="button" class="dash-nav-btn" data-tab="profile" data-tooltip="Thông tin cá nhân" title="Thông tin cá nhân">
+          <span class="dash-nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            <span>Thông tin cá nhân</span>
+          </span>
+        </button>
       </nav>
 
       <div class="dash-sidebar-footer">
@@ -93,10 +102,6 @@
         </div>
 
         <div class="dash-sidebar-actions">
-          <a href="home.html" class="btn btn-outline btn-sm dash-sidebar-action" data-tooltip="Trang chủ" title="Về Trang chủ">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
-            <span class="dash-sidebar-action-label">Trang chủ</span>
-          </a>
           <button type="button" class="btn btn-outline btn-sm dash-sidebar-action dash-sidebar-action--logout" id="logoutBtn" data-tooltip="Đăng xuất" title="Đăng xuất">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
             <span class="dash-sidebar-action-label">Đăng xuất</span>
@@ -106,9 +111,9 @@
     </aside>
 
     <!-- Main Dashboard Content -->
-    <main class="dash-main">
+    <main class="dash-main" id="main-content">
       <header class="dash-topbar">
-        <div style="display:flex; align-items:center; gap:0.85rem;">
+        <div class="dash-topbar-left">
           <button type="button" class="dash-mobile-btn" id="openSidebarBtn" aria-label="Mở menu điều hướng">☰</button>
           <div class="dash-topbar-title">
             <h1 id="dashGreeting">Xin chào</h1>
@@ -118,7 +123,6 @@
 
         <div class="dash-topbar-actions">
           <span id="topPlanBadge" class="plan-chip plan-chip--free">FREE</span>
-          <button type="button" class="btn btn-primary btn-sm" id="openAddTxModalBtn">+ Thêm giao dịch</button>
           <a href="upgrade.html" class="btn btn-outline btn-sm" id="topUpgradeBtn">Nâng cấp Partner</a>
         </div>
       </header>
@@ -147,13 +151,13 @@
 
         <div class="form-group">
           <label class="form-label" for="txTitle">Mô tả giao dịch</label>
-          <input type="text" id="txTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án..." required />
+          <input type="text" id="txTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án…" autocomplete="off" required />
         </div>
 
         <div class="modal-form-row">
           <div class="form-group">
             <label class="form-label" for="txAmount">Số tiền (VNĐ)</label>
-            <input type="number" id="txAmount" class="form-input-dark" min="1000" step="1000" placeholder="500000" required />
+            <input type="text" id="txAmount" class="form-input-dark" inputmode="numeric" data-money-input placeholder="500.000" autocomplete="off" required />
           </div>
           <div class="form-group">
             <label class="form-label" for="txDate">Ngày giao dịch</label>
@@ -174,8 +178,8 @@
 
         <div class="custom-cat-box" id="txCustomCategoryWrap">
           <label class="form-label" for="txCustomCategoryInput" style="font-size:0.83rem; color:var(--ink-cyan);">Tự đặt tên danh mục mới</label>
-          <input type="text" id="txCustomCategoryInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe..." maxlength="40" />
-          <p class="custom-cat-error" id="txCustomCategoryError"></p>
+          <input type="text" id="txCustomCategoryInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe…" maxlength="40" autocomplete="off" />
+          <p class="custom-cat-error" id="txCustomCategoryError" role="alert" aria-live="polite"></p>
         </div>
 
         <div id="txCustomCategoryChipsWrap" style="display:none; margin-bottom:1rem;">

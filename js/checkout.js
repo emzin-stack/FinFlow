@@ -344,32 +344,10 @@
   }
 
   function refreshHeaderPill() {
-    const area = document.getElementById('headerAuthArea');
     const user = Auth.getCurrentUser();
-    if (!area || !user) return;
-    const initials = (user.name || 'FF')
-      .split(' ')
-      .filter(Boolean)
-      .slice(-2)
-      .map((w) => w[0].toUpperCase())
-      .join('');
-    const isPrem = user.plan === 'premium';
-    area.innerHTML = `
-      <a href="dashboard.html" class="header-user-pill" title="Mở Dashboard FinFlow">
-        <span class="header-user-avatar">${initials}</span>
-        <span>${esc(user.name)}</span>
-        <span class="plan-chip ${isPrem ? 'plan-chip--premium' : 'plan-chip--free'}">
-          ${isPrem ? '★ Premium' : 'Free'}
-        </span>
-      </a>
-      <button type="button" class="header-logout-btn" id="headerLogoutBtn">Đăng xuất</button>
-    `;
-    const logoutBtn = document.getElementById('headerLogoutBtn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => {
-        Auth.logout();
-        window.location.href = 'index.html';
-      });
+    if (!user) return;
+    if (window.FinFlowUI && typeof window.FinFlowUI.renderHeaderAuth === 'function') {
+      window.FinFlowUI.renderHeaderAuth(user);
     }
   }
 
@@ -491,17 +469,17 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.9rem;">
             <div class="form-group">
               <label class="form-label" for="coName">Họ và tên người thanh toán</label>
-              <input type="text" id="coName" class="form-input-dark" value="${esc(state.payerName)}" placeholder="Nguyễn Văn A" required />
+              <input type="text" id="coName" name="payerName" class="form-input-dark" value="${esc(state.payerName)}" placeholder="Nguyễn Văn A…" autocomplete="name" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="coPhone">Số điện thoại (tùy chọn)</label>
-              <input type="tel" id="coPhone" class="form-input-dark" value="${esc(state.payerPhone)}" placeholder="09xx xxx xxx" />
+              <input type="tel" id="coPhone" name="payerPhone" class="form-input-dark" value="${esc(state.payerPhone)}" placeholder="09xx xxx xxx…" autocomplete="tel" />
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="coEmail">Email nhận xác nhận &amp; biên lai</label>
-            <input type="email" id="coEmail" class="form-input-dark" value="${esc(state.payerEmail)}" placeholder="email@example.com" required />
+            <input type="email" id="coEmail" name="payerEmail" class="form-input-dark" value="${esc(state.payerEmail)}" placeholder="email@example.com…" autocomplete="email" spellcheck="false" required />
           </div>
 
           <label class="checkout-checkbox">
@@ -509,10 +487,10 @@
             <span>Tôi đã kiểm tra gói <strong>${plan.shortLabel} (${Auth.formatVND(plan.amount)})</strong> và đồng ý với <a href="policy.html#terms" target="_blank" style="color:var(--accent-cyan); text-decoration:underline;">Điều khoản sử dụng</a> của FinFlow.</span>
           </label>
 
-          <div class="checkout-error" id="step2Error"></div>
+          <div class="checkout-error" id="step2Error" role="alert" aria-live="polite"></div>
 
           <div class="checkout-actions">
-            <button type="button" class="btn btn-outline" id="backToStep1Btn">← Quay lại</button>
+            <button type="button" class="btn btn-outline" id="backToStep1Btn">← Chọn lại chu kỳ</button>
             <button type="submit" class="btn btn-primary btn-lg">Tạo mã QR thanh toán →</button>
           </div>
         </form>
@@ -604,11 +582,11 @@
       `;
     } else if (state.step === 4 && state.phase === 'verifying') {
       stepHTML = `
-        <div class="verify-stage">
+        <div class="verify-stage" role="status" aria-live="polite">
           <div class="verify-spinner" aria-hidden="true"></div>
-          <h2 class="checkout-step-title">Đang xác minh giao dịch...</h2>
+          <h2 class="checkout-step-title">Đang xác minh giao dịch…</h2>
           <p id="verifyStatusText" style="color:var(--ink-cyan); font-weight:600; font-size:0.95rem; margin-bottom:0.55rem;">
-            Đang kết nối cổng thanh toán ${esc(method.shortLabel)}...
+            Đang kết nối cổng thanh toán ${esc(method.shortLabel)}…
           </p>
           <p class="text-muted" style="font-size:0.84rem;">
             Mã đơn hàng: <code>${esc(state.orderCode)}</code> · Vui lòng không đóng trình duyệt trong giây lát.

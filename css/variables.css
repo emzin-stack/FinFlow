@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   /* Màu sắc thương hiệu FinFlow */
   --bg-dark: #070B1A;
   --bg-indigo: #161B4A;
@@ -87,6 +88,7 @@
    FinFlow Light Mode Tokens (Synced with references/moodboard/Moodboard light mod.png)
    ========================================================================== */
 :root[data-theme="light"] {
+  color-scheme: light;
   /* Core Moodboard Light Palette */
   --bg-dark: #F4F7FB;
   --bg-indigo: #E0F2FE;

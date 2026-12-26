@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B1A" />
   <title>FinFlow — Trang chủ cá nhân</title>
   <meta name="description" content="Trang chủ cá nhân FinFlow: thẻ tài chính cá nhân hóa, nhịp dòng tiền 6 tháng, mục tiêu tiết kiệm, phân bổ ví và hoạt động gần đây." />
   <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
@@ -21,8 +22,9 @@
   <link rel="stylesheet" href="css/light-mode.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
   <div class="page-shell">
-    <!-- Header / Logged-in App Navbar (Synced order: Tổng quan -> Báo cáo -> Giao dịch -> Gói dịch vụ -> Hỗ trợ) -->
+    <!-- Header / Logged-in App Navbar (Synced order: Tổng quan -> Chi tiết -> Gói dịch vụ -> Hỗ trợ) -->
     <header class="site-header" id="siteHeader">
       <div class="container header-inner">
         <a href="home.html" class="brand-logo" aria-label="FinFlow Trang chủ cá nhân">
@@ -37,9 +39,8 @@
 
         <nav class="nav-wrap" id="navWrap" aria-label="Điều hướng ứng dụng">
           <ul class="nav-links" id="navLinksList">
-            <li><a href="home.html" class="nav-link active">Tổng quan</a></li>
-            <li><a href="dashboard.html?tab=overview" class="nav-link">Báo cáo</a></li>
-            <li><a href="dashboard.html?tab=transactions" class="nav-link">Giao dịch</a></li>
+            <li><a href="home.html" class="nav-link active">Trang chủ</a></li>
+            <li><a href="dashboard.html?tab=overview" class="nav-link">Chi tiết</a></li>
             <li><a href="upgrade.html" class="nav-link">Gói dịch vụ</a></li>
             <li><a href="contact.html" class="nav-link">Hỗ trợ</a></li>
           </ul>
@@ -48,7 +49,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main-content">
       <!-- BAND 1: Editorial Personal Lounge Hero + Luminous FinFlow Member Card -->
       <section class="home-lounge-hero">
         <img src="assets/icons/orbit-rings.svg" alt="" class="bg-orbit" style="width:420px; top:-40px; right:-95px; opacity:0.38;" aria-hidden="true" />
@@ -69,7 +70,7 @@
 
             <h1 class="home-lounge-title" id="homeGreeting">Xin chào!</h1>
             <p class="home-lounge-summary" id="homeSummaryText">
-              Đang tổng hợp nhịp dòng tiền tháng 12/2026 của bạn...
+              Đang tổng hợp nhịp dòng tiền tháng 12/2026 của bạn…
             </p>
 
             <div class="home-lounge-actions">
@@ -159,8 +160,8 @@
             <h4>Ứng dụng</h4>
             <ul class="footer-links">
               <li><a href="home.html">Tổng quan</a></li>
-              <li><a href="dashboard.html?tab=overview">Báo cáo &amp; Dashboard</a></li>
-              <li><a href="dashboard.html?tab=transactions">Giao dịch thu/chi</a></li>
+              <li><a href="dashboard.html?tab=overview">Chi tiết tài chính</a></li>
+              <li><a href="dashboard.html?tab=profile">Thông tin cá nhân</a></li>
               <li><a href="upgrade.html">Gói dịch vụ</a></li>
             </ul>
           </div>
@@ -231,13 +232,13 @@
 
         <div class="form-group">
           <label class="form-label" for="homeTxTitle">Mô tả giao dịch</label>
-          <input type="text" id="homeTxTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án..." required />
+          <input type="text" id="homeTxTitle" class="form-input-dark" placeholder="VD: Ăn trưa, Thanh toán dự án…" autocomplete="off" required />
         </div>
 
         <div class="modal-form-row">
           <div class="form-group">
             <label class="form-label" for="homeTxAmount">Số tiền (VNĐ)</label>
-            <input type="number" id="homeTxAmount" class="form-input-dark" min="1000" step="1000" placeholder="500000" required />
+            <input type="text" id="homeTxAmount" class="form-input-dark" inputmode="numeric" data-money-input placeholder="500.000" autocomplete="off" required />
           </div>
           <div class="form-group">
             <label class="form-label" for="homeTxDate">Ngày giao dịch</label>
@@ -258,8 +259,8 @@
 
         <div class="custom-cat-box" id="homeCustomCatWrap">
           <label class="form-label" for="homeCustomCatInput" style="font-size:0.83rem; color:var(--ink-cyan);">Tự đặt tên danh mục mới</label>
-          <input type="text" id="homeCustomCatInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe..." maxlength="40" />
-          <p class="custom-cat-error" id="homeCustomCatError"></p>
+          <input type="text" id="homeCustomCatInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe…" maxlength="40" autocomplete="off" />
+          <p class="custom-cat-error" id="homeCustomCatError" role="alert" aria-live="polite"></p>
         </div>
 
         <div id="homeCustomCatChipsWrap" style="display:none; margin-bottom:1rem;">

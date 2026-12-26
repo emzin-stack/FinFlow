@@ -22,7 +22,7 @@
 
   let userData = Auth.getUserData(currentUser.email);
   const urlParams = new URLSearchParams(window.location.search);
-  const validTabs = ['overview', 'transactions', 'wallets', 'budgets', 'forecast', 'freelancer'];
+  const validTabs = ['overview', 'transactions', 'wallets', 'budgets', 'forecast', 'freelancer', 'profile'];
   const requestedTab = urlParams.get('tab');
   let activeTab = validTabs.includes(requestedTab) ? requestedTab : 'overview';
   let overviewYear = 2026;
@@ -75,7 +75,8 @@
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#0B112B"/><circle cx="15" cy="12" r="2" fill="#0B112B"/><circle cx="11" cy="17" r="2" fill="#0B112B"/></svg>',
     invoice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
     briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 19a5 5 0 0 1 5-4.5"/></svg>'
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 19a5 5 0 0 1 5-4.5"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>'
   };
 
   function secTitle(title, sub, accent = 'blue', iconKey = 'chart') {
@@ -150,6 +151,17 @@
             </div>
           `;
         }
+        if (f.type === 'money') {
+          const phAttr = f.placeholder ? `placeholder="${esc(f.placeholder)}"` : 'placeholder="0"';
+          return `
+            <div class="form-group">
+              <label class="form-label" for="crudField_${f.name}">${esc(f.label)}</label>
+              <input type="text" id="crudField_${f.name}" name="${f.name}" class="form-input-dark"
+                inputmode="numeric" data-money-input autocomplete="off"
+                value="${esc(Auth.formatMoneyInputValue(f.value ?? ''))}" ${phAttr} ${reqAttr} />
+            </div>
+          `;
+        }
         const minAttr = f.min !== undefined ? `min="${f.min}"` : '';
         const stepAttr = f.step !== undefined ? `step="${f.step}"` : '';
         const phAttr = f.placeholder ? `placeholder="${esc(f.placeholder)}"` : '';
@@ -172,15 +184,26 @@
         </div>
       </form>
     `;
+    Auth.bindAllMoneyInputs(crudModalBody);
     crudModal.classList.add('is-open');
     document.getElementById('crudCancelBtn').addEventListener('click', () => closeModal('crudModal'));
     document.getElementById('crudModalForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const values = {};
-      fields.forEach((f) => {
+      for (const f of fields) {
         const el = document.getElementById(`crudField_${f.name}`);
-        values[f.name] = f.type === 'number' ? Number(el.value) : el.value.trim();
-      });
+        if (f.type === 'money') {
+          const parsed = Auth.parseMoneyInput(el.value);
+          if (f.min !== undefined && parsed < f.min) {
+            showToast(`${f.label} cần tối thiểu ${formatVND(f.min)}.`);
+            el.focus();
+            return;
+          }
+          values[f.name] = parsed;
+        } else {
+          values[f.name] = f.type === 'number' ? Number(el.value) : el.value.trim();
+        }
+      }
       if (onSubmit(values) !== false) {
         closeModal('crudModal');
       }
@@ -593,15 +616,17 @@
   function lockedOverlayHTML(title, desc) {
     return `
       <div class="locked-overlay">
-        <div class="locked-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="11" width="16" height="10" rx="2"/>
-            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-          </svg>
+        <div class="locked-card">
+          <div class="locked-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </div>
+          <h3>${title}</h3>
+          <p>${desc}</p>
+          <a href="upgrade.html" class="btn btn-primary btn-sm">Nâng cấp FinFlow Partner — 49.000đ/tháng ↗</a>
         </div>
-        <h3>${title}</h3>
-        <p>${desc}</p>
-        <a href="upgrade.html" class="btn btn-primary btn-sm">Nâng cấp FinFlow Partner — 49.000đ/tháng ↗</a>
       </div>
     `;
   }
@@ -720,9 +745,9 @@
             const pct = catTotal > 0 ? Math.round((amt / catTotal) * 100) : 0;
             const color = DONUT_COLORS[idx % DONUT_COLORS.length];
             return `
-              <div class="progress-row-head" style="margin-bottom:0.45rem;">
-                <span style="display:inline-flex; align-items:center;"><i class="donut-dot" style="background:${color};"></i>${esc(cat)}</span>
-                <span><strong>${formatShortTr(amt)}</strong> <span class="text-muted">(${pct}%)</span></span>
+              <div class="progress-row-head donut-legend-row">
+                <span class="donut-legend-name"><i class="donut-dot" style="background:${color};"></i>${esc(cat)}</span>
+                <span class="donut-legend-val"><strong>${formatShortTr(amt)}</strong> <span class="text-muted">(${pct}%)</span></span>
               </div>
             `;
           })
@@ -737,8 +762,8 @@
             <td><strong>${esc(t.title)}</strong>${t.recurring ? ' <span class="badge badge--recurring">Định kỳ</span>' : ''}</td>
             <td>${esc(t.category)}</td>
             <td>${esc(t.wallet)}</td>
-            <td>${t.date}</td>
-            <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
+            <td class="dash-cell-date">${t.date}</td>
+            <td class="dash-cell-amount" style="color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
               ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
             </td>
           </tr>
@@ -747,7 +772,7 @@
       .join('');
 
     // Gauge SVG
-    const radius = 56;
+    const radius = 62;
     const circumference = 2 * Math.PI * radius;
     const dashOffset = circumference - (m.healthScore / 100) * circumference;
     const scoreGrade = m.healthScore >= 80 ? 'Rất tốt' : m.healthScore >= 65 ? 'Khá ổn định' : 'Cần chú ý';
@@ -858,11 +883,11 @@
 
           <div class="health-row">
             <div class="health-gauge">
-              <svg viewBox="0 0 140 140" width="140" height="140">
-                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="12"/>
-                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="url(#healthGrad)" stroke-width="12"
+              <svg viewBox="0 0 152 152" width="152" height="152" aria-label="Điểm sức khỏe tài chính ${m.healthScore} — ${scoreGrade}">
+                <circle cx="76" cy="76" r="${radius}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
+                <circle cx="76" cy="76" r="${radius}" fill="none" stroke="url(#healthGrad)" stroke-width="11"
                   stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"
-                  transform="rotate(-90 70 70)"/>
+                  transform="rotate(-90 76 76)"/>
                 <defs>
                   <linearGradient id="healthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#6366F1"/>
@@ -872,7 +897,7 @@
               </svg>
               <div class="health-gauge-val">
                 <strong class="gradient-text-soft">${m.healthScore}</strong>
-                <span>/ 100 · ${scoreGrade}</span>
+                <span class="health-gauge-grade">${scoreGrade}</span>
               </div>
             </div>
 
@@ -936,6 +961,7 @@
           ${secTitle('Giao dịch gần đây', '5 giao dịch mới nhất của bạn', 'blue', 'swap')}
           <button type="button" class="btn btn-outline btn-sm" data-goto-tab="transactions">Xem tất cả →</button>
         </div>
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -998,18 +1024,15 @@
               </td>
               <td><span class="badge ${t.type === 'income' ? 'badge--income' : 'badge--expense'}">${esc(t.category)}</span></td>
               <td>${esc(t.wallet)}</td>
-              <td>${t.date}</td>
-              <td style="text-align:right; font-weight:700; color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
+              <td class="dash-cell-date">${t.date}</td>
+              <td class="dash-cell-amount" style="color:${t.type === 'income' ? 'var(--ink-green)' : 'var(--ink-rose)'};">
                 ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
               </td>
               <td style="text-align:right; white-space:nowrap;">
-                ${
-                  t.recurring
-                    ? `<button type="button" class="btn btn-outline btn-sm" data-dup-tx="${t.id}" title="Tạo bản ghi lặp lại vào hôm nay" style="padding:0.32rem 0.55rem; font-size:0.74rem; margin-right:0.25rem; color:var(--ink-cyan);">+ Ghi nhận</button>`
-                    : ''
-                }
-                <button type="button" class="btn btn-outline btn-sm" data-edit-tx="${t.id}" style="padding:0.32rem 0.6rem; font-size:0.74rem; margin-right:0.25rem;">Sửa</button>
-                <button type="button" class="btn btn-outline btn-sm" data-del-tx="${t.id}" style="padding:0.32rem 0.6rem; font-size:0.74rem; border-color:rgba(244,63,94,0.38); color:var(--ink-rose);">Xóa</button>
+                <div class="table-actions">
+                  <button type="button" class="btn btn-outline btn-xs" data-edit-tx="${t.id}">Sửa</button>
+                  <button type="button" class="btn btn-outline btn-xs btn-danger-outline" data-del-tx="${t.id}">Xóa</button>
+                </div>
               </td>
             </tr>
           `
@@ -1054,29 +1077,30 @@
               )
               .join('')}
           </div>
-          <input type="search" id="txSearchInput" class="form-input-dark" value="${esc(txSearch)}" placeholder="Tìm theo tên, danh mục, ví..." style="max-width:250px; padding:0.5rem 0.85rem; font-size:0.84rem;" />
+          <input type="search" id="txSearchInput" class="form-input-dark tx-search-input" value="${esc(txSearch)}" placeholder="Tìm theo tên, danh mục, ví…" aria-label="Tìm kiếm giao dịch" />
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.15rem;">
-          <select id="txMonthSel" class="dash-select-sm">
+        <div class="tx-select-bar">
+          <select id="txMonthSel" class="dash-select-sm" aria-label="Lọc theo tháng">
             <option value="all">Mọi tháng</option>
             ${allMonths.map((mo) => `<option value="${mo}" ${txMonthFilter === mo ? 'selected' : ''}>Tháng ${mo.slice(5)}/${mo.slice(0, 4)}</option>`).join('')}
           </select>
-          <select id="txCatSel" class="dash-select-sm">
+          <select id="txCatSel" class="dash-select-sm" aria-label="Lọc theo danh mục">
             <option value="all">Mọi danh mục</option>
             ${allCats.map((c) => `<option value="${esc(c)}" ${txCategoryFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
           </select>
-          <select id="txWalletSel" class="dash-select-sm">
+          <select id="txWalletSel" class="dash-select-sm" aria-label="Lọc theo ví">
             <option value="all">Mọi ví</option>
             ${userData.wallets.map((w) => `<option value="${esc(w.name)}" ${txWalletFilter === w.name ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}
           </select>
-          <select id="txSortSel" class="dash-select-sm">
-            <option value="date_desc" ${txSort === 'date_desc' ? 'selected' : ''}>Sắp xếp: Mới nhất</option>
-            <option value="amount_desc" ${txSort === 'amount_desc' ? 'selected' : ''}>Sắp xếp: Số tiền cao → thấp</option>
-            <option value="amount_asc" ${txSort === 'amount_asc' ? 'selected' : ''}>Sắp xếp: Số tiền thấp → cao</option>
+          <select id="txSortSel" class="dash-select-sm" aria-label="Sắp xếp giao dịch">
+            <option value="date_desc" ${txSort === 'date_desc' ? 'selected' : ''}>Xếp: Mới nhất</option>
+            <option value="amount_desc" ${txSort === 'amount_desc' ? 'selected' : ''}>Xếp: Tiền giảm dần</option>
+            <option value="amount_asc" ${txSort === 'amount_asc' ? 'selected' : ''}>Xếp: Tiền tăng dần</option>
           </select>
         </div>
 
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -1215,7 +1239,7 @@
             </div>
             <div>
               <label class="form-label" for="trAmount">Số tiền (VNĐ)</label>
-              <input type="number" id="trAmount" class="form-input-dark" min="10000" step="10000" value="1000000" required />
+              <input type="text" id="trAmount" class="form-input-dark" inputmode="numeric" data-money-input value="1.000.000" placeholder="1.000.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Thực hiện chuyển</button>
           </div>
@@ -1235,7 +1259,7 @@
             </div>
             <div>
               <label class="form-label" for="newWalletBal">Số dư ban đầu (VNĐ)</label>
-              <input type="number" id="newWalletBal" class="form-input-dark" min="0" step="10000" value="2000000" required />
+              <input type="text" id="newWalletBal" class="form-input-dark" inputmode="numeric" data-money-input value="2.000.000" placeholder="2.000.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu ví</button>
           </div>
@@ -1280,12 +1304,13 @@
             </div>
             <div>
               <label class="form-label" for="newIncAvg">Trung bình/tháng (VNĐ)</label>
-              <input type="number" id="newIncAvg" class="form-input-dark" min="100000" step="100000" value="4000000" required />
+              <input type="text" id="newIncAvg" class="form-input-dark" inputmode="numeric" data-money-input value="4.000.000" placeholder="4.000.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu nguồn thu</button>
           </div>
         </form>
 
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -1464,7 +1489,7 @@
             </div>
             <div>
               <label class="form-label" for="newBudgetLimit">Hạn mức tháng (VNĐ)</label>
-              <input type="number" id="newBudgetLimit" class="form-input-dark" min="200000" step="100000" value="2500000" required />
+              <input type="text" id="newBudgetLimit" class="form-input-dark" inputmode="numeric" data-money-input value="2.500.000" placeholder="2.500.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu ngân sách</button>
           </div>
@@ -1492,15 +1517,15 @@
             </div>
             <div>
               <label class="form-label" for="newGoalTarget">Số tiền mục tiêu (VNĐ)</label>
-              <input type="number" id="newGoalTarget" class="form-input-dark" min="500000" step="500000" value="20000000" required />
+              <input type="text" id="newGoalTarget" class="form-input-dark" inputmode="numeric" data-money-input value="20.000.000" placeholder="20.000.000" required />
             </div>
             <div>
               <label class="form-label" for="newGoalSaved">Đã tiết kiệm (VNĐ)</label>
-              <input type="number" id="newGoalSaved" class="form-input-dark" min="0" step="500000" value="2000000" required />
+              <input type="text" id="newGoalSaved" class="form-input-dark" inputmode="numeric" data-money-input value="2.000.000" placeholder="2.000.000" required />
             </div>
             <div>
               <label class="form-label" for="newGoalMonthly">Góp dự kiến/tháng</label>
-              <input type="number" id="newGoalMonthly" class="form-input-dark" min="100000" step="100000" value="2000000" required />
+              <input type="text" id="newGoalMonthly" class="form-input-dark" inputmode="numeric" data-money-input value="2.000.000" placeholder="2.000.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu mục tiêu</button>
           </div>
@@ -1553,10 +1578,10 @@
     const yTickCount = Math.min(5, Math.max(3, Math.round(span / yStep)));
     const yTicks = Array.from({ length: yTickCount + 1 }, (_, i) => minVal + (span * i) / yTickCount);
 
-    const chartW = 660;
+    const chartW = 580;
     const chartH = 224;
-    const padLeft = 58;
-    const padRight = 22;
+    const padLeft = 52;
+    const padRight = 34;
     const padTop = 22;
     const padBottom = 28;
     const plotW = chartW - padLeft - padRight;
@@ -1648,8 +1673,8 @@
         </span>
       </div>
 
-      <div style="width:100%; overflow-x:auto;">
-        <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%; min-width:460px; height:auto;">
+      <div style="width:100%;">
+        <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%; height:auto; display:block;">
           <defs>
             <linearGradient id="forecastArea" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
@@ -1729,7 +1754,7 @@
 
         <form id="safetyFloorForm" style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
           <label for="safetyFloorInput" style="font-size:0.82rem; color:var(--text-muted);">Mức số dư an toàn:</label>
-          <input type="number" id="safetyFloorInput" class="form-input-dark" value="${parts.safetyFloor}" min="1000000" step="1000000" style="width:150px; padding:0.45rem 0.7rem; font-size:0.84rem;" />
+          <input type="text" id="safetyFloorInput" class="form-input-dark" inputmode="numeric" data-money-input value="${Auth.formatMoneyInputValue(parts.safetyFloor)}" placeholder="10.000.000" style="width:160px; padding:0.45rem 0.75rem; font-size:0.84rem;" />
           <button type="submit" class="btn btn-outline btn-sm" style="padding:0.45rem 0.85rem;">Lưu ngưỡng</button>
         </form>
       </div>
@@ -1843,7 +1868,7 @@
             <td style="color:var(--ink-rose);">${formatVND(p.cost)}</td>
             <td style="color:var(--ink-green); font-weight:700;">${formatVND(profit)} (${margin}%)</td>
             <td>
-              <select class="dash-select-sm" data-proj-status="${p.id}">
+              <select class="dash-select-sm" data-proj-status="${p.id}" aria-label="Trạng thái dự án ${esc(p.name)}">
                 ${['Đang thực hiện', 'Đã bàn giao', 'Hoàn tất']
                   .map((st) => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`)
                   .join('')}
@@ -1865,13 +1890,13 @@
 
         return `
           <tr>
-            <td><code>${esc(inv.id)}</code></td>
+            <td><code style="white-space:nowrap;">${esc(inv.id)}</code></td>
             <td>
               <strong>${esc(inv.client)}</strong>
               <div style="font-size:0.76rem; color:var(--text-muted);">${esc(inv.title)}</div>
             </td>
-            <td>${inv.dueDate}</td>
-            <td style="font-weight:700;">${formatVND(inv.amount)}</td>
+            <td class="dash-cell-date">${inv.dueDate}</td>
+            <td style="font-weight:700; white-space:nowrap;">${formatVND(inv.amount)}</td>
             <td><span class="badge ${badgeCls}">${statusText}</span></td>
             <td style="text-align:right; white-space:nowrap;">
               <button type="button" class="btn btn-outline btn-xs" data-view-inv="${inv.id}" style="margin-right:0.25rem;">Xem / In</button>
@@ -1889,7 +1914,7 @@
       .join('');
 
     const contentHTML = `
-      <section class="dash-kpi-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+      <section class="dash-kpi-grid dash-kpi-grid--3">
         <article class="kpi-card kpi-card--balance">
           <div class="kpi-head">
             <div class="kpi-label">Tổng giá trị dự án (${projects.length} dự án)</div>
@@ -1937,7 +1962,7 @@
             </div>
             <div>
               <label class="form-label" for="newInvAmount">Số tiền (VNĐ)</label>
-              <input type="number" id="newInvAmount" class="form-input-dark" min="100000" step="100000" value="8000000" required />
+              <input type="text" id="newInvAmount" class="form-input-dark" inputmode="numeric" data-money-input value="8.000.000" placeholder="8.000.000" required />
             </div>
             <div>
               <label class="form-label" for="newInvDue">Hạn thanh toán</label>
@@ -1947,6 +1972,7 @@
           </div>
         </form>
 
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -1984,17 +2010,18 @@
               </select>
             </div>
             <div>
-              <label class="form-label" for="newProjVal">Giá trị hợp đồng</label>
-              <input type="number" id="newProjVal" class="form-input-dark" min="500000" step="500000" value="15000000" required />
+              <label class="form-label" for="newProjVal">Giá trị hợp đồng (VNĐ)</label>
+              <input type="text" id="newProjVal" class="form-input-dark" inputmode="numeric" data-money-input value="15.000.000" placeholder="15.000.000" required />
             </div>
             <div>
-              <label class="form-label" for="newProjCost">Chi phí phát sinh</label>
-              <input type="number" id="newProjCost" class="form-input-dark" min="0" step="100000" value="1500000" required />
+              <label class="form-label" for="newProjCost">Chi phí phát sinh (VNĐ)</label>
+              <input type="text" id="newProjCost" class="form-input-dark" inputmode="numeric" data-money-input value="1.500.000" placeholder="1.500.000" required />
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu dự án</button>
           </div>
         </form>
 
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -2042,6 +2069,7 @@
           </div>
         </form>
 
+        <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
             <thead>
@@ -2075,6 +2103,69 @@
   }
 
   /* ========================================================================
+     VIEW 7: PERSONAL PROFILE (Available for both Free & FinFlow Partner)
+     ======================================================================== */
+  function renderProfile() {
+    const u = currentUser;
+
+    return `
+      <section class="dash-panel profile-panel">
+        <div class="dash-panel-head">
+          ${secTitle('Thông tin cá nhân', 'Cập nhật hồ sơ cá nhân và đồng bộ hiển thị trên toàn hệ thống FinFlow', 'blue', 'user')}
+        </div>
+
+        <form id="profileForm" novalidate>
+          <div class="profile-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="profName">Họ tên</label>
+              <input type="text" id="profName" name="name" class="form-input-dark" value="${esc(u.name)}" placeholder="Nhập họ và tên…" autocomplete="name" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profAge">Độ tuổi</label>
+              <input type="text" id="profAge" name="age" class="form-input-dark" inputmode="numeric" value="${esc(u.age ?? 25)}" placeholder="VD: 25" autocomplete="off" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profGender">Giới tính</label>
+              <select id="profGender" name="gender" class="form-input-dark">
+                <option value="Nam" ${u.gender === 'Nam' ? 'selected' : ''}>Nam</option>
+                <option value="Nữ" ${u.gender === 'Nữ' ? 'selected' : ''}>Nữ</option>
+                <option value="Khác" ${!['Nam', 'Nữ'].includes(u.gender) ? 'selected' : ''}>Khác</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profOccupation">Nghề nghiệp</label>
+              <input type="text" id="profOccupation" name="occupation" class="form-input-dark" value="${esc(u.occupation || '')}" placeholder="VD: Nhân viên văn phòng, Freelancer…" autocomplete="organization-title" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profIncomeType">Cấu trúc nguồn thu nhập</label>
+              <select id="profIncomeType" name="incomeType" class="form-input-dark">
+                <option value="stable" ${u.incomeType !== 'variable' ? 'selected' : ''}>Thu nhập cố định (Nhóm A)</option>
+                <option value="variable" ${u.incomeType === 'variable' ? 'selected' : ''}>Thu nhập biến động (Nhóm B)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profEmail">Email</label>
+              <input type="email" id="profEmail" name="email" class="form-input-dark" value="${esc(u.email)}" placeholder="email@finflow.vn…" autocomplete="email" spellcheck="false" required />
+            </div>
+          </div>
+
+          <div id="profileFormError" class="auth-alert-error" role="alert" aria-live="polite"></div>
+
+          <div class="profile-form-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="resetProfileBtn">Đặt lại</button>
+            <button type="submit" class="btn btn-primary btn-sm">Lưu thay đổi</button>
+          </div>
+        </form>
+      </section>
+    `;
+  }
+
+  /* ========================================================================
      RENDER ROUTER & DYNAMIC EVENTS
      ======================================================================== */
   function render() {
@@ -2087,13 +2178,31 @@
       btn.classList.toggle('is-active', btn.dataset.tab === activeTab);
     });
 
+    const TAB_TITLES = {
+      overview: 'Tổng quan',
+      transactions: 'Giao dịch thu/chi',
+      wallets: 'Ví & Nguồn thu',
+      budgets: 'Ngân sách & Mục tiêu',
+      forecast: 'Dự báo & What-if',
+      freelancer: 'Freelancer Studio',
+      profile: 'Thông tin cá nhân'
+    };
+    document.title = `FinFlow — ${TAB_TITLES[activeTab] || 'Dashboard'}`;
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('tab', activeTab);
+      window.history.replaceState(null, '', nextUrl.pathname + nextUrl.search);
+    } catch (_) {}
+
     if (activeTab === 'overview') viewContainer.innerHTML = renderOverview();
     else if (activeTab === 'transactions') viewContainer.innerHTML = renderTransactions();
     else if (activeTab === 'wallets') viewContainer.innerHTML = renderWallets();
     else if (activeTab === 'budgets') viewContainer.innerHTML = renderBudgets();
     else if (activeTab === 'forecast') viewContainer.innerHTML = renderForecast();
     else if (activeTab === 'freelancer') viewContainer.innerHTML = renderFreelancer();
+    else if (activeTab === 'profile') viewContainer.innerHTML = renderProfile();
 
+    Auth.bindAllMoneyInputs(viewContainer);
     bindDynamicEvents();
   }
 
@@ -2109,6 +2218,58 @@
   }
 
   function bindDynamicEvents() {
+    // Profile Form (Personal Info tab)
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+      const errBox = document.getElementById('profileFormError');
+      const resetBtn = document.getElementById('resetProfileBtn');
+      const ageInput = document.getElementById('profAge');
+
+      if (ageInput) {
+        ageInput.addEventListener('input', () => {
+          ageInput.value = ageInput.value.replace(/[^\d]/g, '').slice(0, 3);
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          render();
+          showToast('Đã khôi phục thông tin hiện tại.');
+        });
+      }
+
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (errBox) {
+          errBox.style.display = 'none';
+          errBox.textContent = '';
+        }
+
+        const res = Auth.updateProfile(currentUser.email, {
+          name: document.getElementById('profName').value,
+          age: document.getElementById('profAge').value,
+          gender: document.getElementById('profGender').value,
+          occupation: document.getElementById('profOccupation').value,
+          incomeType: document.getElementById('profIncomeType').value,
+          email: document.getElementById('profEmail').value
+        });
+
+        if (!res.ok) {
+          if (errBox) {
+            errBox.textContent = res.message;
+            errBox.style.display = 'block';
+          } else {
+            showToast(res.message);
+          }
+          return;
+        }
+
+        currentUser = res.user;
+        showToast('Đã lưu thông tin cá nhân và đồng bộ trên toàn hệ thống!');
+        render();
+      });
+    }
+
     // Overview 3-control time filter (Year + Month + Full Year)
     const yearSel = document.getElementById('overviewYearSelect');
     if (yearSel) {
@@ -2188,24 +2349,6 @@
       btn.addEventListener('click', () => {
         const tx = userData.transactions.find((t) => t.id === btn.dataset.editTx);
         if (tx) openTxModal(tx);
-      });
-    });
-
-    viewContainer.querySelectorAll('[data-dup-tx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const orig = userData.transactions.find((t) => t.id === btn.dataset.dupTx);
-        if (!orig) return;
-        const copy = {
-          ...orig,
-          id: 't' + Date.now(),
-          date: new Date().toISOString().slice(0, 10)
-        };
-        userData.transactions.unshift(copy);
-        const wallet = userData.wallets.find((w) => w.name === copy.wallet);
-        if (wallet) wallet.balance += copy.type === 'income' ? copy.amount : -copy.amount;
-        persist();
-        showToast(`Đã ghi nhận giao dịch định kỳ "${copy.title}" vào hôm nay.`);
-        render();
       });
     });
 
@@ -2296,7 +2439,7 @@
         e.preventDefault();
         const name = document.getElementById('newWalletName').value.trim();
         let type = wtSelect.value;
-        const balance = Number(document.getElementById('newWalletBal').value) || 0;
+        const balance = Auth.parseMoneyInput(document.getElementById('newWalletBal').value);
         if (!name) return;
 
         if (type === 'Khác') {
@@ -2323,14 +2466,17 @@
         e.preventDefault();
         const fromId = document.getElementById('trFrom').value;
         const toId = document.getElementById('trTo').value;
-        const amt = Number(document.getElementById('trAmount').value) || 0;
+        const amt = Auth.parseMoneyInput(document.getElementById('trAmount').value);
         if (fromId === toId) {
           showToast('Vui lòng chọn 2 ví khác nhau để chuyển tiền.');
           return;
         }
         const fromW = userData.wallets.find((w) => w.id === fromId);
         const toW = userData.wallets.find((w) => w.id === toId);
-        if (!fromW || !toW || amt <= 0) return;
+        if (!fromW || !toW || amt <= 0) {
+          showToast('Vui lòng nhập số tiền chuyển hợp lệ.');
+          return;
+        }
         if (fromW.balance < amt) {
           showToast(`Số dư ví "${fromW.name}" không đủ để chuyển.`);
           return;
@@ -2353,7 +2499,7 @@
           fields: [
             { name: 'name', label: 'Tên ví / ngân hàng', type: 'text', value: w.name },
             { name: 'type', label: 'Loại ví', type: 'select', value: w.type, options: typeOpts },
-            { name: 'balance', label: 'Số dư hiện tại (VNĐ)', type: 'number', value: w.balance, min: 0, step: 10000 }
+            { name: 'balance', label: 'Số dư hiện tại (VNĐ)', type: 'money', value: w.balance, min: 0 }
           ],
           onSubmit: (vals) => {
             if (!vals.name) return false;
@@ -2400,8 +2546,11 @@
         e.preventDefault();
         const name = document.getElementById('newIncName').value.trim();
         const type = document.getElementById('newIncType').value;
-        const monthlyAvg = Number(document.getElementById('newIncAvg').value) || 0;
-        if (!name) return;
+        const monthlyAvg = Auth.parseMoneyInput(document.getElementById('newIncAvg').value);
+        if (!name || monthlyAvg <= 0) {
+          showToast('Vui lòng nhập tên nguồn thu và mức trung bình/tháng hợp lệ.');
+          return;
+        }
         const vol = type === 'stable' ? 5 : 28;
         userData.incomeSources.push({
           id: 'inc' + Date.now(),
@@ -2449,7 +2598,7 @@
                 { value: 'variable', label: 'Biến động' }
               ]
             },
-            { name: 'monthlyAvg', label: 'Trung bình/tháng (VNĐ)', type: 'number', value: inc.monthlyAvg, min: 100000, step: 100000 },
+            { name: 'monthlyAvg', label: 'Trung bình/tháng (VNĐ)', type: 'money', value: inc.monthlyAvg, min: 100000 },
             { name: 'note', label: 'Ghi chú', type: 'text', value: inc.note || '', required: false }
           ],
           onSubmit: (vals) => {
@@ -2518,7 +2667,11 @@
       addBudgetForm.addEventListener('submit', (e) => {
         e.preventDefault();
         let category = bCatSel.value;
-        const limit = Number(document.getElementById('newBudgetLimit').value) || 0;
+        const limit = Auth.parseMoneyInput(document.getElementById('newBudgetLimit').value);
+        if (limit < 100000) {
+          showToast('Hạn mức ngân sách cần tối thiểu 100.000đ.');
+          return;
+        }
 
         if (category === 'Khác') {
           const res = Auth.addCustomCategory(currentUser.email, 'expense', bInput.value, BASE_EXPENSE_CATEGORIES);
@@ -2549,7 +2702,7 @@
           title: `Chỉnh sửa ngân sách "${b.category}"`,
           fields: [
             { name: 'category', label: 'Danh mục chi tiêu', type: 'select', value: b.category, options: catOpts },
-            { name: 'limit', label: 'Hạn mức tháng (VNĐ)', type: 'number', value: b.limit, min: 100000, step: 100000 }
+            { name: 'limit', label: 'Hạn mức tháng (VNĐ)', type: 'money', value: b.limit, min: 100000 }
           ],
           onSubmit: (vals) => {
             if (!vals.category || !(vals.limit >= 100000)) return false;
@@ -2587,10 +2740,13 @@
       addGoalForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('newGoalName').value.trim();
-        const target = Number(document.getElementById('newGoalTarget').value) || 0;
-        const saved = Number(document.getElementById('newGoalSaved').value) || 0;
-        const monthlyContribution = Number(document.getElementById('newGoalMonthly').value) || 500000;
-        if (!name || target <= 0) return;
+        const target = Auth.parseMoneyInput(document.getElementById('newGoalTarget').value);
+        const saved = Auth.parseMoneyInput(document.getElementById('newGoalSaved').value);
+        const monthlyContribution = Auth.parseMoneyInput(document.getElementById('newGoalMonthly').value) || 500000;
+        if (!name || target <= 0) {
+          showToast('Vui lòng nhập tên và số tiền mục tiêu hợp lệ.');
+          return;
+        }
         userData.goals.push({ id: 'g' + Date.now(), name, target, saved: Math.min(saved, target), monthlyContribution });
         persist();
         showToast(`Đã tạo mục tiêu "${name}".`);
@@ -2614,14 +2770,20 @@
       btn.addEventListener('click', () => {
         const goal = userData.goals.find((g) => g.id === btn.dataset.customGoal);
         if (!goal) return;
-        const raw = window.prompt(`Nhập số tiền muốn nạp vào "${goal.name}" (VNĐ):`, '1500000');
-        const amt = Number(raw);
-        if (amt > 0) {
-          goal.saved = Math.min(goal.target, goal.saved + amt);
-          persist();
-          showToast(`Đã nạp +${formatVND(amt)} vào mục tiêu "${goal.name}"!`);
-          render();
-        }
+        openCrudModal({
+          title: `Nạp tiền vào "${goal.name}"`,
+          submitLabel: 'Xác nhận nạp',
+          fields: [
+            { name: 'amount', label: 'Số tiền muốn nạp (VNĐ)', type: 'money', value: 1500000, min: 10000, placeholder: '1.500.000' }
+          ],
+          onSubmit: (vals) => {
+            if (!(vals.amount > 0)) return false;
+            goal.saved = Math.min(goal.target, goal.saved + vals.amount);
+            persist();
+            showToast(`Đã nạp +${formatVND(vals.amount)} vào mục tiêu "${goal.name}"!`);
+            render();
+          }
+        });
       });
     });
 
@@ -2633,9 +2795,9 @@
           title: `Chỉnh sửa mục tiêu "${g.name}"`,
           fields: [
             { name: 'name', label: 'Tên mục tiêu', type: 'text', value: g.name },
-            { name: 'target', label: 'Số tiền mục tiêu (VNĐ)', type: 'number', value: g.target, min: 100000, step: 100000 },
-            { name: 'saved', label: 'Đã tiết kiệm (VNĐ)', type: 'number', value: g.saved, min: 0, step: 100000 },
-            { name: 'monthlyContribution', label: 'Góp dự kiến/tháng (VNĐ)', type: 'number', value: g.monthlyContribution, min: 50000, step: 50000 }
+            { name: 'target', label: 'Số tiền mục tiêu (VNĐ)', type: 'money', value: g.target, min: 100000 },
+            { name: 'saved', label: 'Đã tiết kiệm (VNĐ)', type: 'money', value: g.saved, min: 0 },
+            { name: 'monthlyContribution', label: 'Góp dự kiến/tháng (VNĐ)', type: 'money', value: g.monthlyContribution, min: 50000 }
           ],
           onSubmit: (vals) => {
             if (!vals.name || !(vals.target > 0)) return false;
@@ -2682,12 +2844,14 @@
     if (sfForm) {
       sfForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const val = Number(document.getElementById('safetyFloorInput').value);
+        const val = Auth.parseMoneyInput(document.getElementById('safetyFloorInput').value);
         if (val >= 500000) {
           userData.safetyFloor = val;
           persist();
           showToast(`Đã cập nhật ngưỡng số dư an toàn thành ${formatVND(val)}.`);
           render();
+        } else {
+          showToast('Mức số dư an toàn cần tối thiểu 500.000đ.');
         }
       });
     }
@@ -2720,9 +2884,12 @@
         e.preventDefault();
         const client = document.getElementById('newInvClient').value;
         const title = document.getElementById('newInvTitle').value.trim();
-        const amount = Number(document.getElementById('newInvAmount').value) || 0;
+        const amount = Auth.parseMoneyInput(document.getElementById('newInvAmount').value);
         const dueDate = document.getElementById('newInvDue').value;
-        if (!title || amount <= 0) return;
+        if (!title || amount <= 0) {
+          showToast('Vui lòng nhập nội dung và số tiền hóa đơn hợp lệ.');
+          return;
+        }
         const seq = String((userData.invoices.length || 0) + 15).padStart(3, '0');
         userData.invoices.unshift({
           id: `INV-2026-${seq}`,
@@ -2744,9 +2911,12 @@
         e.preventDefault();
         const name = document.getElementById('newProjName').value.trim();
         const client = document.getElementById('newProjClient').value;
-        const contractValue = Number(document.getElementById('newProjVal').value) || 0;
-        const cost = Number(document.getElementById('newProjCost').value) || 0;
-        if (!name) return;
+        const contractValue = Auth.parseMoneyInput(document.getElementById('newProjVal').value);
+        const cost = Auth.parseMoneyInput(document.getElementById('newProjCost').value);
+        if (!name || contractValue <= 0) {
+          showToast('Vui lòng nhập tên dự án và giá trị hợp đồng hợp lệ.');
+          return;
+        }
         userData.projects.unshift({ id: 'p' + Date.now(), name, client, contractValue, cost, status: 'Đang thực hiện' });
         const cl = userData.clients.find((c) => c.name === client);
         if (cl) cl.projectsCount = (cl.projectsCount || 0) + 1;
@@ -2785,17 +2955,19 @@
       btn.addEventListener('click', () => {
         const inv = userData.invoices.find((i) => i.id === btn.dataset.viewInv);
         if (!inv) return;
+        const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+        const invoiceLogoSrc = isLightTheme ? 'assets/icons/Logo2-light.png' : 'assets/icons/Logo2.png';
         invoicePreviewBody.innerHTML = `
           <div class="invoice-paper">
             <div class="invoice-paper-head">
               <div>
-                <img src="assets/icons/Logo2.png" alt="Logo FinFlow" style="height:26px; margin-bottom:0.4rem;" />
+                <img src="${invoiceLogoSrc}" alt="Logo FinFlow" style="height:26px; margin-bottom:0.4rem;" />
                 <div class="text-muted" style="font-size:0.78rem;">Người phát hành: <strong>${esc(currentUser.name)}</strong></div>
                 <div class="text-muted" style="font-size:0.78rem;">Email: ${esc(currentUser.email)}</div>
               </div>
-              <div style="text-align:right;">
-                <div style="font-size:1.1rem; font-weight:700; color:#7DD3FC;">${esc(inv.id)}</div>
-                <div class="text-muted" style="font-size:0.78rem;">Hạn thanh toán: ${inv.dueDate}</div>
+              <div class="invoice-meta">
+                <div class="invoice-id">${esc(inv.id)}</div>
+                <div class="text-muted" style="font-size:0.78rem; white-space:nowrap;">Hạn thanh toán: ${inv.dueDate}</div>
               </div>
             </div>
             <div style="margin-bottom:1rem;">
@@ -2804,13 +2976,13 @@
             </div>
             <table class="dash-table" style="min-width:0; margin-bottom:1rem;">
               <thead><tr><th>Hạng mục</th><th style="text-align:right;">Thành tiền</th></tr></thead>
-              <tbody><tr><td>${esc(inv.title)}</td><td style="text-align:right; font-weight:700;">${formatVND(inv.amount)}</td></tr></tbody>
+              <tbody><tr><td>${esc(inv.title)}</td><td style="text-align:right; font-weight:700; white-space:nowrap;">${formatVND(inv.amount)}</td></tr></tbody>
             </table>
-            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; padding-top:0.75rem; border-top:1px solid rgba(148,163,184,0.2);">
               <span class="badge ${inv.status === 'paid' ? 'badge--paid' : inv.status === 'overdue' ? 'badge--overdue' : 'badge--pending'}">
                 ${inv.status === 'paid' ? 'Đã thanh toán' : inv.status === 'overdue' ? 'Quá hạn' : 'Chờ thanh toán'}
               </span>
-              <div style="font-size:1.15rem; font-weight:700; color:#38BDF8;">Tổng cộng: ${formatVND(inv.amount)}</div>
+              <div class="invoice-total">Tổng cộng: ${formatVND(inv.amount)}</div>
             </div>
           </div>
         `;
@@ -2828,7 +3000,7 @@
           fields: [
             { name: 'client', label: 'Khách hàng', type: 'select', value: inv.client, options: clientOpts },
             { name: 'title', label: 'Nội dung hóa đơn', type: 'text', value: inv.title },
-            { name: 'amount', label: 'Số tiền (VNĐ)', type: 'number', value: inv.amount, min: 100000, step: 100000 },
+            { name: 'amount', label: 'Số tiền (VNĐ)', type: 'money', value: inv.amount, min: 100000 },
             { name: 'dueDate', label: 'Hạn thanh toán', type: 'date', value: inv.dueDate },
             {
               name: 'status',
@@ -2886,8 +3058,8 @@
           fields: [
             { name: 'name', label: 'Tên dự án', type: 'text', value: p.name },
             { name: 'client', label: 'Khách hàng', type: 'select', value: p.client, options: clientOpts },
-            { name: 'contractValue', label: 'Giá trị hợp đồng (VNĐ)', type: 'number', value: p.contractValue, min: 100000, step: 100000 },
-            { name: 'cost', label: 'Chi phí phát sinh (VNĐ)', type: 'number', value: p.cost, min: 0, step: 100000 },
+            { name: 'contractValue', label: 'Giá trị hợp đồng (VNĐ)', type: 'money', value: p.contractValue, min: 100000 },
+            { name: 'cost', label: 'Chi phí phát sinh (VNĐ)', type: 'money', value: p.cost, min: 0 },
             {
               name: 'status',
               label: 'Trạng thái',
@@ -3100,7 +3272,7 @@
       txEditIdInput.value = existingTx.id;
       txTypeSelect.value = existingTx.type;
       document.getElementById('txTitle').value = existingTx.title;
-      document.getElementById('txAmount').value = existingTx.amount;
+      document.getElementById('txAmount').value = Auth.formatMoneyInputValue(existingTx.amount);
       document.getElementById('txDate').value = existingTx.date;
       document.getElementById('txRecurring').checked = !!existingTx.recurring;
       populateTxFormOptions(existingTx.category, existingTx.wallet);
@@ -3122,7 +3294,10 @@
 
   txTypeSelect.addEventListener('change', () => populateTxFormOptions('', txWalletSelect.value));
   txCategorySelect.addEventListener('change', () => syncTxCustomCategoryUI(true));
-  document.getElementById('openAddTxModalBtn').addEventListener('click', () => openTxModal(null));
+  const openAddTxModalBtn = document.getElementById('openAddTxModalBtn');
+  if (openAddTxModalBtn) {
+    openAddTxModalBtn.addEventListener('click', () => openTxModal(null));
+  }
   document.getElementById('printInvoiceBtn').addEventListener('click', () => window.print());
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -3135,18 +3310,24 @@
     });
   });
 
+  const txAmountInput = document.getElementById('txAmount');
+  if (txAmountInput) Auth.bindMoneyInput(txAmountInput);
+
   txForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const editId = txEditIdInput.value;
     const type = txTypeSelect.value;
     const title = document.getElementById('txTitle').value.trim();
-    const amount = Number(document.getElementById('txAmount').value);
+    const amount = Auth.parseMoneyInput(txAmountInput ? txAmountInput.value : 0);
     const date = document.getElementById('txDate').value;
     let category = txCategorySelect.value;
     const walletName = txWalletSelect.value;
     const recurring = document.getElementById('txRecurring').checked;
 
-    if (!title || !amount || amount <= 0) return;
+    if (!title || !amount || amount < 1000) {
+      showToast('Vui lòng nhập mô tả và số tiền hợp lệ (tối thiểu 1.000đ).');
+      return;
+    }
 
     if (isOtherOptionValue(category)) {
       const group = type === 'income' ? 'income' : 'expense';
@@ -3327,7 +3508,7 @@
                       <span class="donut-dot" style="background:#34D399; margin-right:0;"></span>
                       <span class="bp-item-name">${esc(name)}</span>
                     </div>
-                    <span class="bp-item-amt" style="color:#34D399;">+${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:#94A3B8;">(${share}%)</span></span>
+                    <span class="bp-item-amt" style="color:var(--ink-green);">+${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:var(--text-muted);">(${share}%)</span></span>
                   </div>
                 `;
               })
@@ -3351,7 +3532,7 @@
                       <span class="donut-dot" style="background:${dotColor}; margin-right:0;"></span>
                       <span class="bp-item-name">${esc(name)}</span>
                     </div>
-                    <span class="bp-item-amt" style="color:#FB7185;">-${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:#94A3B8;">(${share}%)</span></span>
+                    <span class="bp-item-amt" style="color:var(--ink-rose);">-${formatVND(amt)} <span style="font-weight:500; font-size:0.72rem; color:var(--text-muted);">(${share}%)</span></span>
                   </div>
                 `;
               })
@@ -3396,8 +3577,8 @@
 
       <div class="bp-compare-box">
         <div class="bp-compare-head">
-          <span>Tỷ trọng Thu <strong style="color:#34D399;">${incRatio}%</strong></span>
-          <span>Chi <strong style="color:#FB7185;">${expRatio}%</strong></span>
+          <span>Tỷ trọng Thu <strong style="color:var(--ink-green);">${incRatio}%</strong></span>
+          <span>Chi <strong style="color:var(--ink-rose);">${expRatio}%</strong></span>
         </div>
         <div class="bp-ratio-bar" aria-hidden="true">
           <span class="bp-ratio-in" style="width:${incRatio}%"></span>
@@ -3407,7 +3588,7 @@
           netDelta !== null
             ? `<div class="bp-mom-row">
                 <span>So với dòng tiền ròng Tháng ${monthNum - 1}:</span>
-                <strong style="color:${netDelta >= 0 ? '#34D399' : '#FB7185'};">${netDelta >= 0 ? '+' : ''}${formatVND(netDelta)}</strong>
+                <strong style="color:${netDelta >= 0 ? 'var(--ink-green)' : 'var(--ink-rose)'};">${netDelta >= 0 ? '+' : ''}${formatVND(netDelta)}</strong>
               </div>`
             : ''
         }
@@ -3560,6 +3741,10 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (barPopoverOpen) closeBarPopover();
+      if (dashSidebar && dashSidebar.classList.contains('is-open')) {
+        dashSidebar.classList.remove('is-open');
+        if (dashBackdrop) dashBackdrop.classList.remove('is-open');
+      }
       [txModal, invoiceModal, crudModal].forEach((m) => {
         if (m) m.classList.remove('is-open');
       });
@@ -3617,19 +3802,23 @@
 
   const openSidebarBtn = document.getElementById('openSidebarBtn');
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-  if (openSidebarBtn) {
-    openSidebarBtn.addEventListener('click', () => {
-      dashSidebar.classList.add('is-open');
-      dashBackdrop.classList.add('is-open');
-      if (closeSidebarBtn) closeSidebarBtn.style.display = 'inline-block';
-    });
-  }
   const closeDrawer = () => {
     dashSidebar.classList.remove('is-open');
     dashBackdrop.classList.remove('is-open');
   };
+  if (openSidebarBtn) {
+    openSidebarBtn.addEventListener('click', () => {
+      dashSidebar.classList.add('is-open');
+      dashBackdrop.classList.add('is-open');
+    });
+  }
   if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeDrawer);
   dashBackdrop.addEventListener('click', closeDrawer);
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1024 && dashSidebar.classList.contains('is-open')) {
+      closeDrawer();
+    }
+  });
 
   document.getElementById('logoutBtn').addEventListener('click', () => {
     Auth.logout();

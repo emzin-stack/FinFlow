@@ -11,30 +11,56 @@
   const TICKETS_KEY = 'finflow_support_tickets_v1';
   const CUSTOM_CATS_PREFIX = 'finflow_custom_cats_v1_';
 
-  // 1. Header scroll visual feedback
+  // 1. Header scroll visual feedback + Back-to-Top button (UX: long page return)
   const header = document.getElementById('siteHeader');
-  if (header) {
-    const onScroll = () => {
-      header.classList.toggle('scrolled', window.scrollY > 24);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
+  const backToTopBtn = document.createElement('button');
+  backToTopBtn.type = 'button';
+  backToTopBtn.className = 'back-to-top';
+  backToTopBtn.setAttribute('aria-label', 'Về đầu trang');
+  backToTopBtn.title = 'Về đầu trang';
+  backToTopBtn.innerHTML =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(backToTopBtn);
+  backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
-  // 2. Mobile menu toggle
+  const onScroll = () => {
+    if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+    backToTopBtn.classList.toggle('is-visible', window.scrollY > 480);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 2. Mobile menu toggle (with Escape & outside-click dismissal)
   const mobileToggle = document.getElementById('mobileToggle');
   const navWrap = document.getElementById('navWrap');
   if (mobileToggle && navWrap) {
+    const closeMobileNav = (restoreFocus) => {
+      if (!navWrap.classList.contains('is-open')) return;
+      navWrap.classList.remove('is-open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) mobileToggle.focus();
+    };
+
     mobileToggle.addEventListener('click', () => {
       const isOpen = navWrap.classList.toggle('is-open');
       mobileToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
     navWrap.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navWrap.classList.remove('is-open');
-        mobileToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => closeMobileNav(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMobileNav(true);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!navWrap.classList.contains('is-open')) return;
+      if (!navWrap.contains(e.target) && !mobileToggle.contains(e.target)) {
+        closeMobileNav(false);
+      }
     });
   }
 
@@ -76,6 +102,91 @@
     logoLink.setAttribute('aria-label', activeUser ? 'FinFlow Trang chủ cá nhân' : 'FinFlow Trang chủ');
   });
 
+  function renderHeaderAuthArea(userOverride) {
+    const user = userOverride || getActiveUser();
+    const headerAuthArea = document.getElementById('headerAuthArea');
+    if (!headerAuthArea || !user) return;
+
+    const initials = (user.name || 'FF')
+      .split(' ')
+      .filter(Boolean)
+      .slice(-2)
+      .map((w) => w[0].toUpperCase())
+      .join('');
+    const isPremium = user.plan === 'premium';
+
+    headerAuthArea.innerHTML = `
+      <div class="user-dropdown" id="headerUserDropdown">
+        <button type="button" class="header-user-pill user-dropdown-trigger" id="headerUserBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="headerUserMenu">
+          <span class="header-user-avatar">${initials}</span>
+          <span class="header-user-name">${escapeHTML(user.name)}</span>
+          <span class="plan-chip ${isPremium ? 'plan-chip--premium' : 'plan-chip--free'}">
+            ${isPremium ? '★ Premium' : 'Free'}
+          </span>
+          <svg class="user-dropdown-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5.5 7.75L10 12.25L14.5 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="user-dropdown-menu" id="headerUserMenu" role="menu" aria-labelledby="headerUserBtn">
+          <a href="dashboard.html?tab=profile" class="user-dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            <span>Thông tin cá nhân</span>
+          </a>
+          <button type="button" class="user-dropdown-item user-dropdown-item--danger" role="menuitem" id="headerLogoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const dropdown = document.getElementById('headerUserDropdown');
+    const trigger = document.getElementById('headerUserBtn');
+    const logoutBtn = document.getElementById('headerLogoutBtn');
+
+    if (dropdown && trigger) {
+      const setOpen = (open, restoreFocus) => {
+        dropdown.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+        if (!open && restoreFocus) trigger.focus();
+      };
+
+      trigger.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        setOpen(!dropdown.classList.contains('is-open'), false);
+      });
+
+      if (!window.__finflowUserDropdownBound) {
+        window.__finflowUserDropdownBound = true;
+        document.addEventListener('click', (ev) => {
+          const activeDd = document.getElementById('headerUserDropdown');
+          const activeTrigger = document.getElementById('headerUserBtn');
+          if (activeDd && activeDd.classList.contains('is-open') && !activeDd.contains(ev.target)) {
+            activeDd.classList.remove('is-open');
+            if (activeTrigger) activeTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('keydown', (ev) => {
+          const activeDd = document.getElementById('headerUserDropdown');
+          const activeTrigger = document.getElementById('headerUserBtn');
+          if (ev.key === 'Escape' && activeDd && activeDd.classList.contains('is-open')) {
+            activeDd.classList.remove('is-open');
+            if (activeTrigger) {
+              activeTrigger.setAttribute('aria-expanded', 'false');
+              activeTrigger.focus();
+            }
+          }
+        });
+      }
+    }
+
+    if (logoutBtn) logoutBtn.addEventListener('click', performLogout);
+  }
+
+  window.FinFlowUI = {
+    renderHeaderAuth: renderHeaderAuthArea
+  };
+
   if (activeUser) {
     // Update footer "Trang chủ" links to personal home when logged in
     document.querySelectorAll('.site-footer a[href="index.html"]').forEach((a) => {
@@ -87,8 +198,7 @@
     if (navLinksEl) {
       const appNav = [
         { href: 'home.html', label: 'Tổng quan', match: currentPath === 'home.html' },
-        { href: 'dashboard.html?tab=overview', label: 'Báo cáo', match: false },
-        { href: 'dashboard.html?tab=transactions', label: 'Giao dịch', match: false },
+        { href: 'dashboard.html?tab=overview', label: 'Chi tiết', match: false },
         { href: 'upgrade.html', label: 'Gói dịch vụ', match: currentPath === 'upgrade.html' },
         { href: 'contact.html', label: 'Hỗ trợ', match: currentPath === 'contact.html' }
       ];
@@ -100,28 +210,7 @@
         .join('');
     }
 
-    const headerAuthArea = document.getElementById('headerAuthArea');
-    if (headerAuthArea) {
-      const initials = (activeUser.name || 'FF')
-        .split(' ')
-        .filter(Boolean)
-        .slice(-2)
-        .map((w) => w[0].toUpperCase())
-        .join('');
-      const isPremium = activeUser.plan === 'premium';
-      headerAuthArea.innerHTML = `
-        <a href="dashboard.html" class="header-user-pill" title="Mở Dashboard FinFlow">
-          <span class="header-user-avatar">${initials}</span>
-          <span>${activeUser.name}</span>
-          <span class="plan-chip ${isPremium ? 'plan-chip--premium' : 'plan-chip--free'}">
-            ${isPremium ? '★ Premium' : 'Free'}
-          </span>
-        </a>
-        <button type="button" class="header-logout-btn" id="headerLogoutBtn">Đăng xuất</button>
-      `;
-      const logoutBtn = document.getElementById('headerLogoutBtn');
-      if (logoutBtn) logoutBtn.addEventListener('click', performLogout);
-    }
+    renderHeaderAuthArea(activeUser);
   }
 
   // 4. FAQ Accordion + Search + Collapse/Expand All (contact.html)
@@ -222,11 +311,11 @@
         (tk) => `
           <div class="ticket-item">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
-              <strong style="color:#7DD3FC;">${escapeHTML(tk.code)} · ${escapeHTML(tk.topic)}</strong>
+              <strong style="color:var(--ink-cyan);">${escapeHTML(tk.code)} · ${escapeHTML(tk.topic)}</strong>
               <span class="text-muted" style="font-size:0.76rem;">${escapeHTML(tk.createdAt)}</span>
             </div>
-            <p style="color:#E2E8F0; line-height:1.5; margin-bottom:0.25rem;">${escapeHTML(tk.message)}</p>
-            <div class="text-muted" style="font-size:0.76rem;">Gửi từ: ${escapeHTML(tk.name)} (${escapeHTML(tk.email)}) · <span style="color:#86EFAC;">Đã tiếp nhận</span></div>
+            <p style="color:var(--ink-body); line-height:1.5; margin-bottom:0.25rem;">${escapeHTML(tk.message)}</p>
+            <div class="text-muted" style="font-size:0.76rem;">Gửi từ: ${escapeHTML(tk.name)} (${escapeHTML(tk.email)}) · <span style="color:var(--ink-green);">Đã tiếp nhận</span></div>
           </div>
         `
       )
@@ -234,7 +323,21 @@
   }
 
   if (clearTicketsBtn) {
+    let confirmClearTimer = null;
     clearTicketsBtn.addEventListener('click', () => {
+      if (clearTicketsBtn.dataset.confirming !== '1') {
+        clearTicketsBtn.dataset.confirming = '1';
+        clearTicketsBtn.textContent = 'Xác nhận xóa?';
+        clearTimeout(confirmClearTimer);
+        confirmClearTimer = setTimeout(() => {
+          clearTicketsBtn.dataset.confirming = '0';
+          clearTicketsBtn.textContent = 'Xóa lịch sử';
+        }, 4000);
+        return;
+      }
+      clearTimeout(confirmClearTimer);
+      clearTicketsBtn.dataset.confirming = '0';
+      clearTicketsBtn.textContent = 'Xóa lịch sử';
       localStorage.removeItem(TICKETS_KEY);
       renderTickets();
     });
@@ -381,6 +484,10 @@
 
       if (nameErr || emailErr || msgErr || customTopicErr) {
         successBox.classList.remove('is-visible');
+        if (nameErr && nameInput) nameInput.focus();
+        else if (emailErr && emailInput) emailInput.focus();
+        else if (customTopicErr && customTopicInput) customTopicInput.focus();
+        else if (msgErr && msgInput) msgInput.focus();
         return;
       }
 

@@ -29,6 +29,15 @@
   function applyAttr(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.colorScheme = theme;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta && document.head) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#F4F7FB' : '#070B1A');
+    }
   }
 
   function syncLogos(theme) {
@@ -44,7 +53,7 @@
     const isLight = theme === 'light';
     document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
       btn.innerHTML = isLight ? MOON_SVG : SUN_SVG;
-      btn.setAttribute('aria-pressed', String(isLight));
+      btn.removeAttribute('aria-pressed');
       const label = isLight ? 'Chuyển sang Dark Mode' : 'Chuyển sang Light Mode';
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);

@@ -1,8 +1,9 @@
-r<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B1A" />
   <title>FinFlow — Hỗ trợ &amp; Liên hệ</title>
   <meta name="description" content="Giải đáp câu hỏi thường gặp và gửi lời nhắn hỗ trợ trực tiếp cho đội ngũ FinFlow." />
   <link rel="icon" type="image/png" href="assets/icons/Logo1.png" />
@@ -20,6 +21,7 @@ r<!DOCTYPE html>
   <link rel="stylesheet" href="css/light-mode.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
   <div class="page-shell">
     <!-- Header / Navbar -->
     <header class="site-header" id="siteHeader">
@@ -47,7 +49,7 @@ r<!DOCTYPE html>
       </div>
     </header>
 
-    <main>
+    <main id="main-content">
       <!-- HERO SECTION (Matching Screen 3) -->
       <section class="subpage-hero">
         <img src="assets/icons/Logo1.png" alt="" class="subpage-hero-watermark" aria-hidden="true" />
@@ -104,7 +106,7 @@ r<!DOCTYPE html>
           </div>
 
           <div class="faq-toolbar">
-            <input type="search" id="faqSearch" class="faq-search" placeholder="Tìm nhanh câu hỏi (VD: dùng thử, MoMo, Partner, dữ liệu...)" aria-label="Tìm kiếm câu hỏi thường gặp" />
+            <input type="search" id="faqSearch" class="faq-search" placeholder="Tìm nhanh câu hỏi (VD: dùng thử, MoMo, Partner, dữ liệu…)" aria-label="Tìm kiếm câu hỏi thường gặp" />
             <button type="button" id="faqToggleAll" class="btn btn-outline btn-sm">Thu gọn tất cả</button>
           </div>
 
@@ -221,14 +223,14 @@ r<!DOCTYPE html>
             <form id="contactForm" novalidate>
               <div class="form-group" id="groupName">
                 <label class="form-label" for="contactName">Họ và tên</label>
-                <input type="text" id="contactName" name="name" class="form-input-light" placeholder="Nhập họ và tên của bạn" required />
-                <p class="form-error">Vui lòng nhập họ và tên của bạn (ít nhất 2 ký tự).</p>
+                <input type="text" id="contactName" name="name" class="form-input-light" placeholder="Nhập họ và tên của bạn…" autocomplete="name" required />
+                <p class="form-error" role="alert">Vui lòng nhập họ và tên của bạn (ít nhất 2 ký tự).</p>
               </div>
 
               <div class="form-group" id="groupEmail">
                 <label class="form-label" for="contactEmail">Email liên hệ</label>
-                <input type="email" id="contactEmail" name="email" class="form-input-light" placeholder="Nhập email của bạn" required />
-                <p class="form-error">Vui lòng nhập địa chỉ email hợp lệ.</p>
+                <input type="email" id="contactEmail" name="email" class="form-input-light" placeholder="VD: tenban@example.com…" autocomplete="email" spellcheck="false" required />
+                <p class="form-error" role="alert">Vui lòng nhập địa chỉ email hợp lệ.</p>
               </div>
 
               <div class="form-group" id="groupTopic">
@@ -244,16 +246,16 @@ r<!DOCTYPE html>
                   <button type="button" class="topic-pill" data-topic="Câu hỏi khác" id="contactOtherTopicBtn">Câu hỏi khác</button>
                 </div>
                 <div class="contact-custom-topic" id="contactCustomTopicWrap">
-                  <label class="form-label" for="contactCustomTopic" style="font-size:0.84rem; color:#7DD3FC;">Nhập tên chủ đề tùy chỉnh</label>
-                  <input type="text" id="contactCustomTopic" class="form-input-light" placeholder="VD: Hợp tác doanh nghiệp, Đề xuất tích hợp..." maxlength="40" />
-                  <p class="form-error" id="contactCustomTopicError" style="display:none;"></p>
+                  <label class="form-label" for="contactCustomTopic" style="font-size:0.84rem; color:var(--ink-cyan);">Nhập tên chủ đề tùy chỉnh</label>
+                  <input type="text" id="contactCustomTopic" class="form-input-light" placeholder="VD: Hợp tác doanh nghiệp, Đề xuất tích hợp…" maxlength="40" autocomplete="off" />
+                  <p class="form-error" id="contactCustomTopicError" role="alert" aria-live="polite" style="display:none;"></p>
                 </div>
               </div>
 
               <div class="form-group" id="groupMessage">
                 <label class="form-label" for="contactMessage">Nội dung liên hệ</label>
-                <textarea id="contactMessage" name="message" class="form-input-light" placeholder="Mô tả vấn đề hoặc câu hỏi của bạn..." required></textarea>
-                <p class="form-error">Vui lòng nhập nội dung liên hệ (ít nhất 10 ký tự).</p>
+                <textarea id="contactMessage" name="message" class="form-input-light" placeholder="Mô tả vấn đề hoặc câu hỏi của bạn…" required></textarea>
+                <p class="form-error" role="alert">Vui lòng nhập nội dung liên hệ (ít nhất 10 ký tự).</p>
               </div>
 
               <button type="submit" class="btn btn-teal btn-block">Gửi lời nhắn</button>

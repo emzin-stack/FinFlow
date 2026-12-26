@@ -19,6 +19,9 @@
       email: 'free@finflow.vn',
       password: 'Free@2026',
       name: 'Nguyễn Minh Anh',
+      age: 25,
+      gender: 'Nữ',
+      occupation: 'Nhân viên văn phòng',
       roleLabel: 'Nhân viên văn phòng (Thu nhập cố định)',
       incomeType: 'stable',
       plan: 'free',
@@ -29,6 +32,9 @@
       email: 'partner@finflow.vn',
       password: 'Partner@2026',
       name: 'Trần Đức Huy',
+      age: 27,
+      gender: 'Nam',
+      occupation: 'UI/UX Freelancer',
       roleLabel: 'UI/UX Freelancer (Đa nguồn thu biến động)',
       incomeType: 'variable',
       plan: 'premium',
@@ -339,6 +345,27 @@
       }
     });
 
+    // Backfill profile fields on existing saved users without overwriting user edits
+    users.forEach((u) => {
+      const seedMatch = DEFAULT_USERS.find((s) => s.email === u.email);
+      if (u.age === undefined || u.age === null || u.age === '') {
+        u.age = seedMatch ? seedMatch.age : 24;
+        changed = true;
+      }
+      if (!u.gender) {
+        u.gender = seedMatch ? seedMatch.gender : 'Khác';
+        changed = true;
+      }
+      if (!u.occupation) {
+        u.occupation = seedMatch
+          ? seedMatch.occupation
+          : u.incomeType === 'variable'
+            ? 'Freelancer / Tự do'
+            : 'Nhân viên văn phòng';
+        changed = true;
+      }
+    });
+
     // Always keep the Premium demo account locked as active Premium
     const premIdx = users.findIndex((u) => u.email === PREMIUM_DEMO_EMAIL);
     if (premIdx !== -1 && users[premIdx].plan !== 'premium') {
@@ -425,7 +452,10 @@
       email: cleanEmail,
       password,
       name: name.trim(),
-      roleLabel: incomeType === 'variable' ? 'Đa nguồn thu / Freelancer' : 'Thu nhập cố định hằng tháng',
+      age: 24,
+      gender: 'Khác',
+      occupation: incomeType === 'variable' ? 'Freelancer / Tự do' : 'Nhân viên văn phòng',
+      roleLabel: incomeType === 'variable' ? 'Freelancer / Tự do (Đa nguồn thu biến động)' : 'Nhân viên văn phòng (Thu nhập cố định)',
       incomeType: incomeType || 'stable',
       plan: 'free',
       trialDaysLeft: 7,
@@ -443,6 +473,69 @@
     localStorage.setItem(DATA_PREFIX + cleanEmail, JSON.stringify(starter));
     localStorage.setItem(SESSION_KEY, cleanEmail);
     return { ok: true, user: newUser };
+  }
+
+  function updateProfile(currentEmail, updates) {
+    ensureSeeded();
+    const oldEmail = String(currentEmail || '').trim().toLowerCase();
+    const users = getUsers();
+    const idx = users.findIndex((u) => u.email.toLowerCase() === oldEmail);
+    if (idx === -1) {
+      return { ok: false, message: 'Không tìm thấy tài khoản để cập nhật.' };
+    }
+
+    const cleanName = String(updates.name || '').trim().replace(/\s+/g, ' ');
+    const cleanAge = Math.round(Number(updates.age));
+    const cleanGender = ['Nam', 'Nữ', 'Khác'].includes(updates.gender) ? updates.gender : 'Khác';
+    const cleanOccupation = String(updates.occupation || '').trim().replace(/\s+/g, ' ');
+    const cleanIncomeType = updates.incomeType === 'variable' ? 'variable' : 'stable';
+    const cleanEmail = String(updates.email || '').trim().toLowerCase();
+
+    if (cleanName.length < 2) {
+      return { ok: false, message: 'Họ tên cần tối thiểu 2 ký tự.' };
+    }
+    if (!Number.isFinite(cleanAge) || cleanAge < 15 || cleanAge > 100) {
+      return { ok: false, message: 'Độ tuổi hợp lệ nằm trong khoảng 15 đến 100.' };
+    }
+    if (cleanOccupation.length < 2) {
+      return { ok: false, message: 'Vui lòng nhập nghề nghiệp hợp lệ (tối thiểu 2 ký tự).' };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { ok: false, message: 'Địa chỉ email không đúng định dạng.' };
+    }
+    if (cleanEmail !== oldEmail && users.some((u, i) => i !== idx && u.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, message: 'Email này đã được sử dụng bởi một tài khoản khác.' };
+    }
+
+    const incomeSuffix = cleanIncomeType === 'variable' ? 'Đa nguồn thu biến động' : 'Thu nhập cố định';
+    const updatedUser = {
+      ...users[idx],
+      name: cleanName,
+      age: cleanAge,
+      gender: cleanGender,
+      occupation: cleanOccupation,
+      incomeType: cleanIncomeType,
+      roleLabel: `${cleanOccupation} (${incomeSuffix})`,
+      email: cleanEmail
+    };
+    users[idx] = updatedUser;
+    saveUsers(users);
+
+    if (cleanEmail !== oldEmail) {
+      const existingData = localStorage.getItem(DATA_PREFIX + oldEmail);
+      if (existingData && !localStorage.getItem(DATA_PREFIX + cleanEmail)) {
+        localStorage.setItem(DATA_PREFIX + cleanEmail, existingData);
+      }
+      const existingCats = localStorage.getItem(CUSTOM_CATS_PREFIX + oldEmail);
+      if (existingCats && !localStorage.getItem(CUSTOM_CATS_PREFIX + cleanEmail)) {
+        localStorage.setItem(CUSTOM_CATS_PREFIX + cleanEmail, existingCats);
+      }
+      if (localStorage.getItem(SESSION_KEY) === oldEmail) {
+        localStorage.setItem(SESSION_KEY, cleanEmail);
+      }
+    }
+
+    return { ok: true, user: updatedUser };
   }
 
   function logout() {
@@ -617,6 +710,57 @@
     return cats;
   }
 
+  function formatMoneyInputValue(raw) {
+    if (raw === null || raw === undefined) return '';
+    const digits = String(raw).replace(/[^\d]/g, '');
+    if (!digits) return '';
+    const normalized = digits.replace(/^0+(?=\d)/, '');
+    return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function parseMoneyInput(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw) : 0;
+    const digits = String(raw || '').replace(/[^\d]/g, '');
+    if (!digits) return 0;
+    const num = Number(digits);
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  function bindMoneyInput(input) {
+    if (!input || input.dataset.moneyBound === '1') return;
+    input.dataset.moneyBound = '1';
+    input.setAttribute('inputmode', 'numeric');
+    input.setAttribute('autocomplete', 'off');
+    if (input.value !== '') {
+      input.value = formatMoneyInputValue(input.value);
+    }
+
+    input.addEventListener('input', () => {
+      const val = input.value;
+      const selStart = typeof input.selectionStart === 'number' ? input.selectionStart : val.length;
+      const digitsBeforeCaret = val.slice(0, selStart).replace(/[^\d]/g, '').length;
+      const formatted = formatMoneyInputValue(val);
+      input.value = formatted;
+
+      if (typeof input.setSelectionRange === 'function') {
+        let pos = 0;
+        let seenDigits = 0;
+        while (pos < formatted.length && seenDigits < digitsBeforeCaret) {
+          if (/\d/.test(formatted[pos])) seenDigits++;
+          pos++;
+        }
+        try {
+          input.setSelectionRange(pos, pos);
+        } catch (_) {}
+      }
+    });
+  }
+
+  function bindAllMoneyInputs(root) {
+    const scope = root || document;
+    scope.querySelectorAll('[data-money-input]').forEach(bindMoneyInput);
+  }
+
   ensureSeeded();
 
   global.FinFlowAuth = {
@@ -627,6 +771,7 @@
     getCurrentUser,
     login,
     register,
+    updateProfile,
     logout,
     setPlan,
     getUserData,
@@ -634,6 +779,10 @@
     getCustomCategories,
     addCustomCategory,
     removeCustomCategory,
-    formatVND
+    formatVND,
+    formatMoneyInputValue,
+    parseMoneyInput,
+    bindMoneyInput,
+    bindAllMoneyInputs
   };
 })(window);
