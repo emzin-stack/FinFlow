@@ -386,7 +386,7 @@
 
     // 4. Bento Tile 2 (5 cols): Goal Progress Ring (Free) OR Health Score & Partner Spotlight (Premium)
     if (isPrem) {
-      const r = 48;
+      const r = 66;
       const circ = 2 * Math.PI * r;
       const offset = circ - (m.healthScore / 100) * circ;
       const projects = userData.projects || [];
@@ -406,9 +406,9 @@
           <a href="dashboard.html?tab=forecast" class="bento-link">Dự báo →</a>
         </div>
 
-        <div class="bento-ring-stage">
+        <div class="bento-ring-stage bento-ring-stage--health">
           <div class="bento-ring-wrap">
-            <svg viewBox="0 0 120 120" width="124" height="124" aria-hidden="true">
+            <svg viewBox="0 0 168 168" width="168" height="168" aria-hidden="true">
               <defs>
                 <linearGradient id="partnerRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#6366F1"/>
@@ -416,9 +416,9 @@
                   <stop offset="100%" stop-color="#5EEAD4"/>
                 </linearGradient>
               </defs>
-              <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="9"/>
-              <circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#partnerRingGrad)" stroke-width="9"
-                stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 60 60)"/>
+              <circle cx="84" cy="84" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
+              <circle cx="84" cy="84" r="${r}" fill="none" stroke="url(#partnerRingGrad)" stroke-width="11"
+                stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 84 84)"/>
             </svg>
             <div class="bento-ring-center">
               <strong class="gradient-text-soft">${m.healthScore}</strong>
@@ -428,13 +428,12 @@
 
           <div class="bento-ring-meta">
             <div class="bento-stability-label">
-              <span>Ổn định ${m.stableSharePct}%</span>
-              <span>Biến động ${m.variableSharePct}%</span>
+              <span>Ổn định <strong style="color:var(--ink-cyan);">${m.stableSharePct}%</strong></span>
+              <span>Biến động <strong style="color:var(--ink-amber);">${m.variableSharePct}%</strong></span>
             </div>
             <div class="bento-split-bar" aria-hidden="true">
               <span style="width:${m.stableSharePct}%;"></span>
             </div>
-            <p class="bento-ring-note">Cấu trúc nguồn thu đang được theo dõi và dự báo 30–90 ngày.</p>
           </div>
         </div>
 

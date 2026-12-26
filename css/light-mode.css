@@ -414,10 +414,55 @@ html[data-theme="light"] .topic-pill {
 }
 
 html[data-theme="light"] .topic-pill:hover,
-html[data-theme="light"] .topic-pill.is-active {
+html[data-theme="light"] .topic-pill.is-active,
+html[data-theme="light"] .topic-pill.is-selected {
   background: #E0F2FE;
   border-color: #0EA5E9;
   color: #0369A1;
+}
+
+html[data-theme="light"] .faq-section {
+  background: linear-gradient(180deg, #F4F7FB 0%, #EAF4FF 52%, #F4F7FB 100%);
+}
+
+html[data-theme="light"] .faq-question {
+  background: #F8FAFC;
+}
+
+html[data-theme="light"] .faq-question:hover {
+  background: #EFF6FF;
+}
+
+html[data-theme="light"] .contact-form-section,
+html[data-theme="light"] .team-section {
+  background: radial-gradient(ellipse 75% 55% at 50% 55%, rgba(224, 242, 254, 0.55), transparent 72%);
+}
+
+html[data-theme="light"] .faq-empty,
+html[data-theme="light"] .ticket-history,
+html[data-theme="light"] .contact-custom-topic {
+  background: #FFFFFF;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #334155;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .qr-expired-overlay {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0F172A;
+}
+
+html[data-theme="light"] .copy-btn.is-copied {
+  background: #DCFCE7;
+  border-color: rgba(22, 163, 74, 0.4);
+  color: #166534;
+}
+
+html[data-theme="light"] .success-badge {
+  background: #ECFDF5;
+  border-color: #10B981;
+  color: #059669;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.16);
 }
 
 html[data-theme="light"] .policy-note {
@@ -636,9 +681,35 @@ html[data-theme="light"] .bento-link {
 html[data-theme="light"] .bento-flow-stat,
 html[data-theme="light"] .bento-wallet-item,
 html[data-theme="light"] .bento-feed-item,
-html[data-theme="light"] .bento-partner-strip {
+html[data-theme="light"] .bento-partner-strip,
+html[data-theme="light"] .bento-secondary-goal,
+html[data-theme="light"] .plan-meter {
   background: #F8FAFC;
-  border-color: rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  color: #0F172A;
+}
+
+html[data-theme="light"] .bento-goal-nums {
+  color: #0284C7;
+}
+
+html[data-theme="light"] .bento-flow-arrow--in {
+  background: #E0F2FE;
+  color: #0284C7;
+}
+
+html[data-theme="light"] .bento-flow-arrow--out {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+
+html[data-theme="light"] .bento-wallet-bar {
+  background: #E2E8F0;
+}
+
+html[data-theme="light"] .bento-split-bar {
+  background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%);
 }
 
 html[data-theme="light"] .bento-feed-item:hover {
@@ -671,21 +742,30 @@ html[data-theme="light"] .bento-stability-label {
   color: #475569;
 }
 
-html[data-theme="light"] .bento-delta--pos {
+html[data-theme="light"] .bento-delta--pos,
+html[data-theme="light"] .bento-delta.is-pos {
   background: #DCFCE7;
   color: #166534;
 }
 
-html[data-theme="light"] .bento-delta--neg {
+html[data-theme="light"] .bento-delta--neg,
+html[data-theme="light"] .bento-delta.is-neg {
   background: #FFE4E6;
   color: #9F1239;
 }
 
-html[data-theme="light"] .bento-feed-amt--in {
+html[data-theme="light"] .bento-delta.is-warn {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+html[data-theme="light"] .bento-feed-amt--in,
+html[data-theme="light"] .bento-feed-amt.is-in {
   color: #059669;
 }
 
-html[data-theme="light"] .bento-feed-amt--out {
+html[data-theme="light"] .bento-feed-amt--out,
+html[data-theme="light"] .bento-feed-amt.is-out {
   color: #E11D48;
 }
 
@@ -814,7 +894,8 @@ html[data-theme="light"] .dash-nav-tag {
   color: #4F46E5;
 }
 
-html[data-theme="light"] .dash-plan-box {
+html[data-theme="light"] .dash-plan-box,
+html[data-theme="light"] .dash-plan-box--premium {
   background: linear-gradient(155deg, #EFF6FF 0%, #F5F3FF 100%);
   border-color: rgba(99, 102, 241, 0.26);
 }
@@ -896,6 +977,20 @@ html[data-theme="light"] .kpi-card--balance .kpi-value,
 html[data-theme="light"] .kpi-card--highlight .kpi-value {
   color: #1D4ED8;
 }
+html[data-theme="light"] .kpi-card--balance.is-negative .kpi-value {
+  color: #BE123C;
+}
+
+html[data-theme="light"] .kpi-card--cyan {
+  background: linear-gradient(155deg, #ECFEFF 0%, #FFFFFF 74%);
+  border-color: rgba(6, 182, 212, 0.36);
+}
+html[data-theme="light"] .kpi-card--cyan::before {
+  background: linear-gradient(90deg, #0891B2, #06B6D4, #22D3EE);
+}
+html[data-theme="light"] .kpi-card--cyan .kpi-value {
+  color: #0E7490;
+}
 
 html[data-theme="light"] .kpi-card--income {
   background: linear-gradient(155deg, #ECFDF5 0%, #FFFFFF 74%);
@@ -942,6 +1037,7 @@ html[data-theme="light"] .kpi-card--warn .kpi-value {
 }
 
 html[data-theme="light"] .kpi-icon--blue { background: #DBEAFE; color: #2563EB; border-color: rgba(37, 99, 235, 0.22); }
+html[data-theme="light"] .kpi-icon--cyan { background: #CFFAFE; color: #0891B2; border-color: rgba(6, 182, 212, 0.3); }
 html[data-theme="light"] .kpi-icon--emerald { background: #D1FAE5; color: #059669; border-color: rgba(16, 185, 129, 0.22); }
 html[data-theme="light"] .kpi-icon--rose { background: #FFE4E6; color: #E11D48; border-color: rgba(244, 63, 94, 0.22); }
 html[data-theme="light"] .kpi-icon--violet { background: #E0E7FF; color: #4F46E5; border-color: rgba(99, 102, 241, 0.24); }
@@ -1196,7 +1292,7 @@ html[data-theme="light"] .insight-item {
 
 html[data-theme="light"] .insight-item--warn {
   background: #FFFBEB;
-  border-left-color: #D97706;
+  border-left-color: #F59E0B;
 }
 
 html[data-theme="light"] .insight-item--danger {
@@ -1206,6 +1302,10 @@ html[data-theme="light"] .insight-item--danger {
 
 html[data-theme="light"] .progress-track {
   background: #E2E8F0;
+}
+
+html[data-theme="light"] .progress-track--stability {
+  background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%);
 }
 
 html[data-theme="light"] .progress-row-head {
@@ -1292,6 +1392,25 @@ html[data-theme="light"] .range-input {
 /* Forecast SVG Text on Light Surface */
 html[data-theme="light"] #forecastChartPanel svg text {
   fill: #475569;
+}
+
+html[data-theme="light"] .forecast-svg-grid {
+  stroke: rgba(148, 163, 184, 0.28);
+}
+
+html[data-theme="light"] #forecastChartPanel svg .forecast-svg-safety-label {
+  fill: #B45309;
+}
+
+html[data-theme="light"] .btn-danger-outline {
+  border-color: rgba(244, 63, 94, 0.34);
+  color: #BE123C;
+}
+
+html[data-theme="light"] .btn-danger-outline:hover {
+  background: #FFE4E6;
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #9F1239;
 }
 
 /* Locked Overlay (Free Plan) */

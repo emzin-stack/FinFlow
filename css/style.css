@@ -270,6 +270,8 @@ ul {
   border: 1px solid var(--border-cyan);
   font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .header-user-pill:hover {
@@ -3235,11 +3237,26 @@ textarea.form-input-light {
   margin-bottom: 1.25rem;
 }
 
+.bento-ring-stage--health {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.15rem;
+  margin: 0.35rem 0 1.25rem;
+  flex: 1;
+}
+
 .bento-ring-wrap {
   position: relative;
   width: 124px;
   height: 124px;
   flex-shrink: 0;
+}
+
+.bento-ring-stage--health .bento-ring-wrap {
+  width: 168px;
+  height: 168px;
 }
 
 .bento-ring-center {
@@ -3258,15 +3275,29 @@ textarea.form-input-light {
   line-height: 1;
 }
 
+.bento-ring-stage--health .bento-ring-center strong {
+  font-size: 2.35rem;
+}
+
 .bento-ring-center span {
   font-size: 0.68rem;
   color: var(--text-muted);
   margin-top: 0.2rem;
 }
 
+.bento-ring-stage--health .bento-ring-center span {
+  font-size: 0.8rem;
+  margin-top: 0.3rem;
+}
+
 .bento-ring-meta {
   min-width: 0;
   flex: 1;
+}
+
+.bento-ring-stage--health .bento-ring-meta {
+  width: 100%;
+  flex: 0 0 auto;
 }
 
 .bento-goal-name {
@@ -3319,18 +3350,18 @@ textarea.form-input-light {
 }
 
 .bento-split-bar {
-  height: 8px;
+  height: 10px;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.35);
+  background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%);
   overflow: hidden;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0;
 }
 
 .bento-split-bar span {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #38BDF8, #5EEAD4);
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(90deg, #2563EB 0%, #38BDF8 100%);
 }
 
 .bento-partner-strip {
@@ -3367,7 +3398,8 @@ textarea.form-input-light {
   padding: 0.9rem 1rem;
   border-radius: 16px;
   background: rgba(7, 11, 26, 0.56);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px rgba(2, 6, 23, 0.24);
 }
 
 .bento-wallet-row {
@@ -3523,9 +3555,11 @@ textarea.form-input-light {
 .plan-dock {
   border-radius: 24px;
   padding: 1.65rem 1.85rem;
-  background: linear-gradient(155deg, rgba(14, 21, 52, 0.84), rgba(9, 15, 36, 0.94));
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.48);
+  background: linear-gradient(160deg, rgba(14, 22, 54, 0.78) 0%, rgba(9, 15, 38, 0.9) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 20px 46px rgba(2, 6, 23, 0.46);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .plan-dock--free {
@@ -3548,10 +3582,11 @@ textarea.form-input-light {
 }
 
 .plan-meter {
-  padding: 0.85rem 0.95rem;
-  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
   background: rgba(7, 11, 26, 0.56);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px rgba(2, 6, 23, 0.24);
 }
 
 .plan-dock-upgrade {

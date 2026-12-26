@@ -812,7 +812,8 @@
   }
 
   /* Dashboard tablet */
-  .dash-layout {
+  .dash-layout,
+  .dash-layout.is-sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
@@ -1263,6 +1264,10 @@
 
   .dash-kpi-grid {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .goals-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dash-topbar {

@@ -23,7 +23,7 @@
 <body class="dash-body">
   <div class="dash-backdrop" id="dashBackdrop"></div>
 
-  <div class="dash-layout" id="dashLayout">
+  <div class="dash-layout is-sidebar-collapsed" id="dashLayout">
     <!-- Sidebar -->
     <aside class="dash-sidebar" id="dashSidebar" aria-label="Menu ứng dụng FinFlow">
       <div class="dash-sidebar-brand">
@@ -31,7 +31,7 @@
           <img src="assets/icons/Logo2.png" alt="Logo FinFlow" class="brand-logo-full" />
           <img src="assets/icons/Logo1.png" alt="FinFlow" class="brand-logo-mark" />
         </a>
-        <button type="button" class="sidebar-collapse-btn" id="toggleSidebarCollapseBtn" aria-label="Thu gọn thanh menu" aria-expanded="true" title="Thu gọn menu">
+        <button type="button" class="sidebar-collapse-btn" id="toggleSidebarCollapseBtn" aria-label="Mở rộng thanh menu" aria-expanded="false" title="Mở rộng menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <button type="button" class="modal-close" id="closeSidebarBtn" style="display:none;" aria-label="Đóng menu">✕</button>
@@ -173,7 +173,7 @@
         </div>
 
         <div class="custom-cat-box" id="txCustomCategoryWrap">
-          <label class="form-label" for="txCustomCategoryInput" style="font-size:0.83rem; color:#7DD3FC;">Tự đặt tên danh mục mới</label>
+          <label class="form-label" for="txCustomCategoryInput" style="font-size:0.83rem; color:var(--ink-cyan);">Tự đặt tên danh mục mới</label>
           <input type="text" id="txCustomCategoryInput" class="form-input-dark" placeholder="VD: Thú cưng, Học phí, Cho thuê xe..." maxlength="40" />
           <p class="custom-cat-error" id="txCustomCategoryError"></p>
         </div>
@@ -185,7 +185,7 @@
 
         <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
           <input type="checkbox" id="txRecurring" style="width:16px; height:16px; accent-color:#38BDF8;" />
-          <label for="txRecurring" style="font-size:0.86rem; color:#CBD5E1; cursor:pointer;">Đánh dấu là giao dịch định kỳ hằng tháng</label>
+          <label for="txRecurring" style="font-size:0.86rem; color:var(--ink-body); cursor:pointer;">Đánh dấu là giao dịch định kỳ hằng tháng</label>
         </div>
 
         <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.25rem;">
@@ -208,6 +208,17 @@
         <button type="button" class="btn btn-outline btn-sm" data-close-modal="invoiceModal">Đóng</button>
         <button type="button" class="btn btn-primary btn-sm" id="printInvoiceBtn">In / Lưu PDF</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reusable Edit & Confirm Dialog -->
+  <div class="modal-backdrop" id="crudModal" role="dialog" aria-modal="true" aria-labelledby="crudModalTitle">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h2 id="crudModalTitle" style="font-size:1.12rem; font-weight:700;">Chỉnh sửa</h2>
+        <button type="button" class="modal-close" data-close-modal="crudModal" aria-label="Đóng">✕</button>
+      </div>
+      <div id="crudModalBody"></div>
     </div>
   </div>
 
