@@ -197,7 +197,7 @@
     const navLinksEl = document.querySelector('.site-header .nav-links');
     if (navLinksEl) {
       const appNav = [
-        { href: 'home.html', label: 'Tổng quan', match: currentPath === 'home.html' },
+        { href: 'home.html', label: 'Trang chủ', match: currentPath === 'home.html' },
         { href: 'dashboard.html?tab=overview', label: 'Chi tiết', match: false },
         { href: 'upgrade.html', label: 'Gói dịch vụ', match: currentPath === 'upgrade.html' },
         { href: 'contact.html', label: 'Hỗ trợ', match: currentPath === 'contact.html' }
