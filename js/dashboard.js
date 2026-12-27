@@ -93,6 +93,17 @@
     `;
   }
 
+  function emptyStateHTML({ iconKey = 'spark', title, desc, actionsHTML = '', compact = false }) {
+    return `
+      <div class="dash-empty-state${compact ? ' dash-empty-state--compact' : ''}">
+        <span class="dash-empty-icon" aria-hidden="true">${DASH_ICONS[iconKey] || DASH_ICONS.spark}</span>
+        <div class="dash-empty-title">${title}</div>
+        ${desc ? `<p class="dash-empty-desc">${desc}</p>` : ''}
+        ${actionsHTML ? `<div class="dash-empty-actions">${actionsHTML}</div>` : ''}
+      </div>
+    `;
+  }
+
   function getWalletBadgeClass(type) {
     const t = String(type || '').toLowerCase();
     if (t.includes('ví điện tử') || t.includes('momo') || t.includes('zalo')) return 'badge--ewallet';
@@ -501,18 +512,22 @@
         : null;
 
     // Income stability metrics (from live declared income sources)
-    const totalAvgIncome = userData.incomeSources.reduce((s, i) => s + Number(i.monthlyAvg || 0), 0) || 1;
+    const hasFinancialActivity =
+      userData.wallets.length > 0 ||
+      userData.transactions.length > 0 ||
+      userData.incomeSources.length > 0;
+    const totalAvgIncome = userData.incomeSources.reduce((s, i) => s + Number(i.monthlyAvg || 0), 0);
     const stableAvg = userData.incomeSources
       .filter((i) => i.type === 'stable')
       .reduce((s, i) => s + Number(i.monthlyAvg || 0), 0);
-    const stableSharePct = Math.round((stableAvg / totalAvgIncome) * 100);
-    const variableSharePct = 100 - stableSharePct;
+    const stableSharePct = totalAvgIncome > 0 ? Math.round((stableAvg / totalAvgIncome) * 100) : 0;
+    const variableSharePct = totalAvgIncome > 0 ? 100 - stableSharePct : 0;
 
     // Financial Health Score (0–100) dynamically synced with selected period + live portfolio
     const savingsPoints = Math.min(35, Math.round(savingsRate * 0.78));
     const stabilityPoints = Math.round(stableSharePct * 0.25);
     const monthlyPeriodExpense = overviewMode === 'year' ? periodExpense / 12 : periodExpense;
-    const bufferMonths = monthlyPeriodExpense > 0 ? totalBalance / monthlyPeriodExpense : 3;
+    const bufferMonths = monthlyPeriodExpense > 0 ? totalBalance / monthlyPeriodExpense : totalBalance > 0 ? 3 : 0;
     const bufferPoints = Math.min(25, Math.round(bufferMonths * 7.5));
     const budgetScale = overviewMode === 'year' ? 12 : 1;
     const overBudgets = userData.budgets
@@ -524,10 +539,18 @@
       .filter((b) => b.spent > b.limit)
       .sort((a, b) => (b.spent - b.limit) - (a.spent - a.limit));
     const budgetOk = userData.budgets.length - overBudgets.length;
-    const budgetPoints = userData.budgets.length > 0 ? Math.round((budgetOk / userData.budgets.length) * 15) : 12;
-    const healthScore = Math.max(0, Math.min(100, savingsPoints + stabilityPoints + bufferPoints + budgetPoints));
+    const budgetPoints =
+      userData.budgets.length > 0
+        ? Math.round((budgetOk / userData.budgets.length) * 15)
+        : hasFinancialActivity
+        ? 12
+        : 0;
+    const healthScore = hasFinancialActivity
+      ? Math.max(0, Math.min(100, savingsPoints + stabilityPoints + bufferPoints + budgetPoints))
+      : 0;
 
     return {
+      hasFinancialActivity,
       totalBalance,
       decIncome: dec.income,
       decExpense: dec.expense,
@@ -679,20 +702,21 @@
     const activeHalf = overviewMode === 'month' ? (overviewMonth <= 6 ? 'h1' : 'h2') : barChartHalf;
     barChartHalf = activeHalf;
     const chartSlice = activeHalf === 'h1' ? m.history.slice(0, 6) : m.history.slice(6, 12);
+    const hasAnyBarData = chartSlice.some((h) => Number(h.income) > 0 || Number(h.expense) > 0);
     const maxBarVal = Math.max(...chartSlice.flatMap((h) => [h.income, h.expense]), 1000000);
     const niceMax = Math.ceil(maxBarVal / 5000000) * 5000000;
     const halfLabel = activeHalf === 'h1' ? `T1 – T6/${overviewYear}` : `T7 – T12/${overviewYear}`;
 
     const barsHTML = chartSlice
       .map((h, idx) => {
-        const incH = Math.max(4, Math.round((h.income / niceMax) * 100));
-        const expH = Math.max(4, Math.round((h.expense / niceMax) * 100));
+        const incH = h.income > 0 ? Math.max(4, Math.round((h.income / niceMax) * 100)) : 0;
+        const expH = h.expense > 0 ? Math.max(4, Math.round((h.expense / niceMax) * 100)) : 0;
         const monthNum = parseInt(String(h.month).replace(/\D/g, ''), 10) || (activeHalf === 'h1' ? idx + 1 : idx + 7);
         return `
           <div class="bar-group" data-bar-idx="${idx}" data-bar-month="${monthNum}" tabindex="0" role="button" aria-label="Xem chi tiết Thu Chi Tháng ${monthNum}/${overviewYear}">
             <div class="bar-pair">
-              <div class="bar-col bar-col--income" style="height:${incH}%"></div>
-              <div class="bar-col bar-col--expense" style="height:${expH}%"></div>
+              <div class="bar-col bar-col--income" style="height:${incH}%${incH === 0 ? '; min-height:0; opacity:0;' : ''}"></div>
+              <div class="bar-col bar-col--expense" style="height:${expH}%${expH === 0 ? '; min-height:0; opacity:0;' : ''}"></div>
             </div>
             <span class="bar-label">${monthNum}/${overviewYear}</span>
           </div>
@@ -707,9 +731,12 @@
 
     return `
       <div class="dash-panel-head bar-panel-head">
-        ${secTitle('Xu hướng Thu nhập &amp; Chi tiêu', 'Di chuột để xem nhanh · bấm vào từng tháng để xem chi tiết', 'emerald', 'chart')}
+        ${secTitle('Xu hướng Thu nhập &amp; Chi tiêu', hasAnyBarData ? 'Di chuột để xem nhanh · bấm vào từng tháng để xem chi tiết' : 'Biểu đồ tự động cập nhật khi bạn ghi nhận giao dịch', 'emerald', 'chart')}
         ${halfControlHTML}
       </div>
+      ${
+        hasAnyBarData
+          ? `
       <div class="bar-chart-legend-row">
         <div class="chart-legend">
           <span><i class="legend-dot" style="background:#34D399;"></i>Thu nhập</span>
@@ -727,7 +754,15 @@
           <div class="bar-gridlines"><span></span><span></span><span></span><span></span></div>
           <div class="bar-chart" id="overviewBarChart">${barsHTML}</div>
         </div>
-      </div>
+      </div>`
+          : emptyStateHTML({
+              iconKey: 'chart',
+              title: `Chưa có dữ liệu thu chi (${halfLabel})`,
+              desc: 'Hãy thêm giao dịch thu nhập hoặc chi tiêu đầu tiên để theo dõi xu hướng dòng tiền theo từng tháng.',
+              actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>',
+              compact: true
+            })
+      }
     `;
   }
 
@@ -752,7 +787,10 @@
             `;
           })
           .join('')
-      : '<p class="text-muted" style="font-size:0.85rem;">Chưa có dữ liệu chi tiêu trong kỳ đã chọn.</p>';
+      : `<div style="display:flex; flex-direction:column; gap:0.65rem; align-items:flex-start;">
+          <p class="text-muted" style="font-size:0.85rem; line-height:1.5;">Chưa có khoản chi tiêu nào trong kỳ đã chọn.</p>
+          <button type="button" class="btn btn-outline btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>
+        </div>`;
 
     const recentTx = userData.transactions.slice(0, 5);
     const recentTxHTML = recentTx
@@ -775,7 +813,27 @@
     const radius = 62;
     const circumference = 2 * Math.PI * radius;
     const dashOffset = circumference - (m.healthScore / 100) * circumference;
-    const scoreGrade = m.healthScore >= 80 ? 'Rất tốt' : m.healthScore >= 65 ? 'Khá ổn định' : 'Cần chú ý';
+    const scoreGrade = !m.hasFinancialActivity
+      ? 'Chưa có dữ liệu'
+      : m.healthScore >= 80
+      ? 'Rất tốt'
+      : m.healthScore >= 65
+      ? 'Khá ổn định'
+      : 'Cần chú ý';
+
+    const welcomeBannerHTML = !m.hasFinancialActivity
+      ? `
+      <section class="dash-welcome-banner">
+        <div class="dash-welcome-banner-copy">
+          <h2>Bắt đầu thiết lập tài chính của bạn</h2>
+          <p>Tài khoản mới của bạn đang hoàn toàn trắng. Hãy thêm ví đầu tiên và ghi nhận giao dịch thực tế để toàn bộ KPI, biểu đồ và báo cáo tự động hoạt động.</p>
+        </div>
+        <div class="dash-welcome-banner-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-goto-tab="wallets" data-goto-action="add-wallet">+ Thêm ví đầu tiên</button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>
+        </div>
+      </section>`
+      : '';
 
     const overdueTotal = (userData.invoices || [])
       .filter((inv) => inv.status === 'overdue')
@@ -811,6 +869,7 @@
       </div>
 
       <!-- 4 Primary Hero KPI Cards (Enlarged, Clean, 4 Distinct Financial Themes) -->
+      ${welcomeBannerHTML}
       <section class="dash-kpi-grid">
         <article class="kpi-card kpi-card--cyan kpi-card--compact">
           <div class="kpi-head">
@@ -958,9 +1017,16 @@
       <!-- Row 4: Recent Transactions -->
       <section class="dash-panel dash-section-gap">
         <div class="dash-panel-head">
-          ${secTitle('Giao dịch gần đây', '5 giao dịch mới nhất của bạn', 'blue', 'swap')}
-          <button type="button" class="btn btn-outline btn-sm" data-goto-tab="transactions">Xem tất cả →</button>
+          ${secTitle('Giao dịch gần đây', recentTx.length ? '5 giao dịch mới nhất của bạn' : 'Chưa có giao dịch nào được ghi nhận', 'blue', 'swap')}
+          ${
+            recentTx.length
+              ? '<button type="button" class="btn btn-outline btn-sm" data-goto-tab="transactions">Xem tất cả →</button>'
+              : '<button type="button" class="btn btn-primary btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>'
+          }
         </div>
+        ${
+          recentTx.length
+            ? `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -970,12 +1036,22 @@
                 <th>Danh mục</th>
                 <th>Ví</th>
                 <th>Ngày</th>
-                <th style="text-align:right;">Số tiền</th>
+                <th class="dash-cell-amount">Số tiền</th>
               </tr>
             </thead>
             <tbody>${recentTxHTML}</tbody>
           </table>
-        </div>
+        </div>`
+            : emptyStateHTML({
+                iconKey: 'swap',
+                title: 'Chưa có giao dịch gần đây',
+                desc: 'Khi bạn ghi nhận thu nhập hoặc chi tiêu, các giao dịch mới nhất sẽ xuất hiện tại đây.',
+                actionsHTML: `
+                  <button type="button" class="btn btn-primary btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-goto-tab="wallets" data-goto-action="add-wallet">+ Thêm ví đầu tiên</button>
+                `
+              })
+        }
       </section>
     `;
   }
@@ -1100,6 +1176,15 @@
           </select>
         </div>
 
+        ${
+          userData.transactions.length === 0
+            ? emptyStateHTML({
+                iconKey: 'swap',
+                title: 'Bạn chưa có giao dịch nào',
+                desc: 'Hãy bắt đầu ghi nhận khoản thu hoặc khoản chi đầu tiên để theo dõi dòng tiền cá nhân.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>'
+              })
+            : `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -1109,13 +1194,14 @@
                 <th>Danh mục</th>
                 <th>Ví / Tài khoản</th>
                 <th>Ngày</th>
-                <th style="text-align:right;">Số tiền</th>
+                <th class="dash-cell-amount">Số tiền</th>
                 <th style="text-align:right;">Thao tác</th>
               </tr>
             </thead>
             <tbody>${rowsHTML}</tbody>
           </table>
-        </div>
+        </div>`
+        }
       </section>
     `;
   }
@@ -1153,7 +1239,7 @@
 
     const incomeRowsHTML = userData.incomeSources
       .map((inc) => {
-        const share = Math.round((inc.monthlyAvg / m.totalAvgIncome) * 100);
+        const share = m.totalAvgIncome > 0 ? Math.round((inc.monthlyAvg / m.totalAvgIncome) * 100) : 0;
         return `
           <tr>
             <td><strong>${esc(inc.name)}</strong><div style="font-size:0.76rem; color:var(--text-muted);">${esc(inc.note || '')}</div></td>
@@ -1162,12 +1248,12 @@
                 ${inc.type === 'stable' ? 'Ổn định ⇄' : 'Biến động ⇄'}
               </button>
             </td>
-            <td>${formatVND(inc.monthlyAvg)}/tháng</td>
-            <td>${share}%</td>
+            <td class="dash-cell-amount" style="font-weight:600;">${formatVND(inc.monthlyAvg)}/tháng</td>
+            <td class="dash-cell-amount" style="font-weight:600;">${share}%</td>
             <td>${prem ? `±${inc.volatility}% (${inc.trend})` : '<span class="text-muted">🔒 Partner</span>'}</td>
             <td style="text-align:right; white-space:nowrap;">
               <button type="button" class="btn btn-outline btn-xs" data-edit-inc="${inc.id}" style="margin-right:0.25rem;">Sửa</button>
-              ${userData.incomeSources.length > 1 ? `<button type="button" class="btn btn-outline btn-xs btn-danger-outline" data-del-inc="${inc.id}">Xóa</button>` : ''}
+              <button type="button" class="btn btn-outline btn-xs btn-danger-outline" data-del-inc="${inc.id}">Xóa</button>
             </td>
           </tr>
         `;
@@ -1270,7 +1356,16 @@
           </div>
         </form>
 
-        <div class="mini-card-grid">${walletsHTML}</div>
+        ${
+          userData.wallets.length
+            ? `<div class="mini-card-grid">${walletsHTML}</div>`
+            : emptyStateHTML({
+                iconKey: 'wallet',
+                title: 'Bạn chưa có ví hoặc tài khoản nào',
+                desc: 'Thêm tài khoản ngân hàng, ví điện tử hoặc tiền mặt để FinFlow tính tổng số dư tự động.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addWalletForm" data-focus-input="newWalletName">+ Thêm ví đầu tiên</button>'
+              })
+        }
       </section>
 
       <!-- Income Sources -->
@@ -1310,6 +1405,9 @@
           </div>
         </form>
 
+        ${
+          userData.incomeSources.length
+            ? `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -1317,15 +1415,22 @@
               <tr>
                 <th>Nguồn thu nhập</th>
                 <th>Phân loại</th>
-                <th>Trung bình tháng</th>
-                <th>Tỷ trọng</th>
+                <th class="dash-cell-amount">Trung bình tháng</th>
+                <th class="dash-cell-amount">Tỷ trọng</th>
                 <th>Biến động 6 tháng</th>
                 <th style="text-align:right;">Thao tác</th>
               </tr>
             </thead>
             <tbody>${incomeRowsHTML}</tbody>
           </table>
-        </div>
+        </div>`
+            : emptyStateHTML({
+                iconKey: 'up',
+                title: 'Chưa có nguồn thu nhập nào',
+                desc: 'Khai báo lương, thu nhập freelance hoặc kinh doanh để đánh giá độ ổn định dòng tiền.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addIncomeForm" data-focus-input="newIncName">+ Thêm nguồn thu đầu tiên</button>'
+              })
+        }
       </section>
 
       <!-- Income Stability Deep Analysis (PREMIUM GATED) -->
@@ -1336,6 +1441,9 @@
             <span class="plan-chip plan-chip--premium">★ FinFlow Partner</span>
           </div>
 
+          ${
+            userData.incomeSources.length
+              ? `
           <div style="margin-bottom:1.1rem;">
             <div class="progress-row-head">
               <span>Nguồn thu ổn định: <strong style="color:var(--ink-cyan);">${m.stableSharePct}%</strong></span>
@@ -1355,7 +1463,14 @@
             </div>
           </div>
 
-          <div class="sparkline-grid">${sparkCardsHTML}</div>
+          <div class="sparkline-grid">${sparkCardsHTML}</div>`
+              : emptyStateHTML({
+                  iconKey: 'pulse',
+                  title: 'Chưa có dữ liệu nguồn thu để phân tích',
+                  desc: 'Thêm ít nhất một nguồn thu nhập ở mục trên để xem tỷ lệ ổn định và biến động 6 tháng.',
+                  compact: true
+                })
+          }
         </div>
         ${
           prem
@@ -1500,7 +1615,16 @@
           </div>
         </form>
 
-        <div class="dash-two-col dash-two-col--equal" style="margin-bottom:0;">${budgetsHTML}</div>
+        ${
+          userData.budgets.length
+            ? `<div class="dash-two-col dash-two-col--equal" style="margin-bottom:0;">${budgetsHTML}</div>`
+            : emptyStateHTML({
+                iconKey: 'budget',
+                title: 'Chưa có ngân sách nào',
+                desc: 'Thiết lập hạn mức chi tiêu theo từng danh mục để nhận cảnh báo sớm khi sắp vượt mức.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addBudgetForm" data-focus-input="newBudgetLimit">+ Tạo ngân sách đầu tiên</button>'
+              })
+        }
       </section>
 
       <section class="dash-panel dash-section-gap">
@@ -1531,7 +1655,16 @@
           </div>
         </form>
 
-        <div class="goals-grid">${goalsHTML}</div>
+        ${
+          userData.goals.length
+            ? `<div class="goals-grid">${goalsHTML}</div>`
+            : emptyStateHTML({
+                iconKey: 'target',
+                title: 'Chưa có mục tiêu tài chính nào',
+                desc: 'Tạo mục tiêu tiết kiệm (quỹ dự phòng, mua sắm lớn, du lịch…) để theo dõi tiến độ mỗi tháng.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addGoalForm" data-focus-input="newGoalName">+ Thêm mục tiêu đầu tiên</button>'
+              })
+        }
       </section>
     `;
   }
@@ -1541,7 +1674,7 @@
      ======================================================================== */
   function buildForecastDynamicParts() {
     const m = computeMetrics();
-    const safetyFloor = Number(userData.safetyFloor) || 10000000;
+    const safetyFloor = Number.isFinite(Number(userData.safetyFloor)) ? Math.max(0, Number(userData.safetyFloor)) : 0;
     const monthsFactor = forecastDays / 30;
 
     const monthlyProjIncome = Math.round(m.decIncome * (1 + whatIfState.incomeDeltaPct / 100));
@@ -1665,7 +1798,23 @@
       </article>
     `;
 
-    const chartHTML = `
+    const chartHTML = !m.hasFinancialActivity
+      ? `
+      <div class="dash-panel-head">
+        ${secTitle(`Dự báo dòng tiền ${forecastDays} ngày (Cash Flow Forecast)`, 'Biểu đồ dự báo tự động kích hoạt khi bạn có số dư hoặc giao dịch', 'blue', 'trend')}
+      </div>
+      ${emptyStateHTML({
+        iconKey: 'trend',
+        title: 'Chưa đủ dữ liệu để dự báo dòng tiền',
+        desc: 'Hãy thêm ít nhất một ví và vài giao dịch thu/chi để FinFlow dự phóng số dư 30–90 ngày tới.',
+        actionsHTML: `
+          <button type="button" class="btn btn-primary btn-sm" data-goto-tab="wallets" data-goto-action="add-wallet">+ Thêm ví đầu tiên</button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-tx-modal>+ Thêm giao dịch đầu tiên</button>
+        `,
+        compact: true
+      })}
+      `
+      : `
       <div class="dash-panel-head">
         ${secTitle(`Dự báo dòng tiền ${forecastDays} ngày (Cash Flow Forecast)`, `Đường nét đứt màu vàng biểu thị mức số dư an toàn (${formatVND(safetyFloor)})`, 'blue', 'trend')}
         <span class="badge ${isRisk ? 'badge--overdue' : isWarning ? 'badge--pending' : 'badge--paid'}">
@@ -1727,7 +1876,7 @@
     const shockValEl = document.getElementById('whatIfShockVal');
 
     if (kpiEl) kpiEl.innerHTML = parts.kpisHTML;
-    if (chartEl) chartEl.innerHTML = parts.chartHTML;
+    if (chartEl && computeMetrics().hasFinancialActivity) chartEl.innerHTML = parts.chartHTML;
     if (goalEl) goalEl.innerHTML = parts.goalImpactHTML;
     if (incValEl) {
       incValEl.textContent = parts.incPctStr;
@@ -1860,17 +2009,18 @@
       .map((p) => {
         const profit = p.contractValue - p.cost;
         const margin = p.contractValue > 0 ? Math.round((profit / p.contractValue) * 100) : 0;
+        const normalizedStatus = p.status === 'Đang thực hiện' ? 'Đang thực hiện' : 'Hoàn tất';
         return `
           <tr>
             <td><strong>${esc(p.name)}</strong></td>
             <td>${esc(p.client)}</td>
-            <td>${formatVND(p.contractValue)}</td>
-            <td style="color:var(--ink-rose);">${formatVND(p.cost)}</td>
-            <td style="color:var(--ink-green); font-weight:700;">${formatVND(profit)} (${margin}%)</td>
+            <td class="dash-cell-amount" style="font-weight:600;">${formatVND(p.contractValue)}</td>
+            <td class="dash-cell-amount" style="color:var(--ink-rose); font-weight:600;">${formatVND(p.cost)}</td>
+            <td class="dash-cell-amount" style="color:var(--ink-green);">${formatVND(profit)} (${margin}%)</td>
             <td>
               <select class="dash-select-sm" data-proj-status="${p.id}" aria-label="Trạng thái dự án ${esc(p.name)}">
-                ${['Đang thực hiện', 'Đã bàn giao', 'Hoàn tất']
-                  .map((st) => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`)
+                ${['Đang thực hiện', 'Hoàn tất']
+                  .map((st) => `<option value="${st}" ${normalizedStatus === st ? 'selected' : ''}>${st}</option>`)
                   .join('')}
               </select>
             </td>
@@ -1896,7 +2046,7 @@
               <div style="font-size:0.76rem; color:var(--text-muted);">${esc(inv.title)}</div>
             </td>
             <td class="dash-cell-date">${inv.dueDate}</td>
-            <td style="font-weight:700; white-space:nowrap;">${formatVND(inv.amount)}</td>
+            <td class="dash-cell-amount">${formatVND(inv.amount)}</td>
             <td><span class="badge ${badgeCls}">${statusText}</span></td>
             <td style="text-align:right; white-space:nowrap;">
               <button type="button" class="btn btn-outline btn-xs" data-view-inv="${inv.id}" style="margin-right:0.25rem;">Xem / In</button>
@@ -1952,9 +2102,13 @@
           <div class="inline-form-grid">
             <div>
               <label class="form-label" for="newInvClient">Khách hàng</label>
-              <select id="newInvClient" class="form-input-dark">
-                ${clients.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}
-              </select>
+              ${
+                clients.length
+                  ? `<select id="newInvClient" class="form-input-dark">
+                      ${clients.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}
+                    </select>`
+                  : `<input type="text" id="newInvClient" class="form-input-dark" placeholder="VD: Công ty ABC" required />`
+              }
             </div>
             <div>
               <label class="form-label" for="newInvTitle">Nội dung hóa đơn</label>
@@ -1972,6 +2126,9 @@
           </div>
         </form>
 
+        ${
+          invoices.length
+            ? `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -1980,14 +2137,21 @@
                 <th>Mã HĐ</th>
                 <th>Khách hàng &amp; Hạng mục</th>
                 <th>Hạn thanh toán</th>
-                <th>Số tiền</th>
+                <th class="dash-cell-amount">Số tiền</th>
                 <th>Trạng thái</th>
                 <th style="text-align:right;">Hành động</th>
               </tr>
             </thead>
             <tbody>${invoiceRows}</tbody>
           </table>
-        </div>
+        </div>`
+            : emptyStateHTML({
+                iconKey: 'invoice',
+                title: 'Chưa có hóa đơn (Invoice) nào',
+                desc: 'Tạo hóa đơn đầu tiên để theo dõi hạn thanh toán và công nợ khách hàng.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addInvForm" data-focus-input="newInvTitle">+ Tạo Invoice đầu tiên</button>'
+              })
+        }
       </section>
 
       <!-- Projects & Profitability -->
@@ -2005,9 +2169,13 @@
             </div>
             <div>
               <label class="form-label" for="newProjClient">Khách hàng</label>
-              <select id="newProjClient" class="form-input-dark">
-                ${clients.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}
-              </select>
+              ${
+                clients.length
+                  ? `<select id="newProjClient" class="form-input-dark">
+                      ${clients.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}
+                    </select>`
+                  : `<input type="text" id="newProjClient" class="form-input-dark" placeholder="VD: Công ty ABC" required />`
+              }
             </div>
             <div>
               <label class="form-label" for="newProjVal">Giá trị hợp đồng (VNĐ)</label>
@@ -2021,6 +2189,9 @@
           </div>
         </form>
 
+        ${
+          projects.length
+            ? `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -2028,16 +2199,23 @@
               <tr>
                 <th>Tên dự án</th>
                 <th>Khách hàng</th>
-                <th>Giá trị HĐ</th>
-                <th>Chi phí</th>
-                <th>Lợi nhuận ròng</th>
+                <th class="dash-cell-amount">Giá trị HĐ</th>
+                <th class="dash-cell-amount">Chi phí</th>
+                <th class="dash-cell-amount">Lợi nhuận ròng</th>
                 <th>Trạng thái</th>
                 <th style="text-align:right;">Thao tác</th>
               </tr>
             </thead>
             <tbody>${projectRows}</tbody>
           </table>
-        </div>
+        </div>`
+            : emptyStateHTML({
+                iconKey: 'briefcase',
+                title: 'Chưa có dự án nào',
+                desc: 'Thêm dự án freelance đầu tiên để theo dõi giá trị hợp đồng, chi phí và biên lợi nhuận ròng.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addProjForm" data-focus-input="newProjName">+ Thêm dự án đầu tiên</button>'
+              })
+        }
       </section>
 
       <!-- Clients Directory -->
@@ -2069,6 +2247,9 @@
           </div>
         </form>
 
+        ${
+          clients.length
+            ? `
         <p class="table-scroll-hint" aria-hidden="true">← Vuốt ngang để xem đầy đủ bảng →</p>
         <div class="dash-table-wrap">
           <table class="dash-table">
@@ -2083,7 +2264,14 @@
             </thead>
             <tbody>${clientRows}</tbody>
           </table>
-        </div>
+        </div>`
+            : emptyStateHTML({
+                iconKey: 'users',
+                title: 'Chưa có khách hàng nào',
+                desc: 'Lưu danh bạ khách hàng để gắn nhanh vào dự án và hóa đơn Invoice.',
+                actionsHTML: '<button type="button" class="btn btn-primary btn-sm" data-open-form="addClientForm" data-focus-input="newClientName">+ Thêm khách hàng đầu tiên</button>'
+              })
+        }
       </section>
     `;
 
@@ -2123,7 +2311,7 @@
 
             <div class="form-group">
               <label class="form-label" for="profAge">Độ tuổi</label>
-              <input type="text" id="profAge" name="age" class="form-input-dark" inputmode="numeric" value="${esc(u.age ?? 25)}" placeholder="VD: 25" autocomplete="off" required />
+              <input type="text" id="profAge" name="age" class="form-input-dark" inputmode="numeric" value="${esc(u.age ?? '')}" placeholder="VD: 25" autocomplete="off" required />
             </div>
 
             <div class="form-group">
@@ -2308,7 +2496,28 @@
     viewContainer.querySelectorAll('[data-goto-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.gotoTab;
+        const action = btn.dataset.gotoAction || '';
         render();
+        if (action === 'add-wallet') {
+          const f = document.getElementById('addWalletForm');
+          if (f) f.style.display = 'block';
+          const inp = document.getElementById('newWalletName');
+          if (inp) inp.focus();
+        } else if (action === 'add-goal') {
+          const f = document.getElementById('addGoalForm');
+          if (f) f.style.display = 'block';
+          const inp = document.getElementById('newGoalName');
+          if (inp) inp.focus();
+        }
+      });
+    });
+
+    viewContainer.querySelectorAll('[data-open-form]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = document.getElementById(btn.dataset.openForm);
+        if (f) f.style.display = 'block';
+        const inp = btn.dataset.focusInput ? document.getElementById(btn.dataset.focusInput) : null;
+        if (inp) inp.focus();
       });
     });
 
@@ -2632,13 +2841,13 @@
     viewContainer.querySelectorAll('[data-del-inc]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const inc = userData.incomeSources.find((i) => i.id === btn.dataset.delInc);
-        if (!inc || userData.incomeSources.length <= 1) return;
+        if (!inc) return;
         openConfirmModal({
           title: 'Xóa nguồn thu nhập',
           message: `Bạn có chắc muốn xóa nguồn thu <strong>"${esc(inc.name)}"</strong>?`,
           onConfirm: () => {
             const idx = userData.incomeSources.findIndex((i) => i.id === inc.id);
-            if (idx === -1 || userData.incomeSources.length <= 1) return;
+            if (idx === -1) return;
             const removed = userData.incomeSources.splice(idx, 1)[0];
             persist();
             showToast(`Đã xóa nguồn thu "${removed.name}".`);
@@ -2975,8 +3184,8 @@
               <div style="font-size:1rem; font-weight:700;">${esc(inv.client)}</div>
             </div>
             <table class="dash-table" style="min-width:0; margin-bottom:1rem;">
-              <thead><tr><th>Hạng mục</th><th style="text-align:right;">Thành tiền</th></tr></thead>
-              <tbody><tr><td>${esc(inv.title)}</td><td style="text-align:right; font-weight:700; white-space:nowrap;">${formatVND(inv.amount)}</td></tr></tbody>
+              <thead><tr><th>Hạng mục</th><th class="dash-cell-amount">Thành tiền</th></tr></thead>
+              <tbody><tr><td>${esc(inv.title)}</td><td class="dash-cell-amount">${formatVND(inv.amount)}</td></tr></tbody>
             </table>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; padding-top:0.75rem; border-top:1px solid rgba(148,163,184,0.2);">
               <span class="badge ${inv.status === 'paid' ? 'badge--paid' : inv.status === 'overdue' ? 'badge--overdue' : 'badge--pending'}">
@@ -3064,8 +3273,8 @@
               name: 'status',
               label: 'Trạng thái',
               type: 'select',
-              value: p.status,
-              options: ['Đang thực hiện', 'Đã bàn giao', 'Hoàn tất']
+              value: p.status === 'Đang thực hiện' ? 'Đang thực hiện' : 'Hoàn tất',
+              options: ['Đang thực hiện', 'Hoàn tất']
             }
           ],
           onSubmit: (vals) => {
@@ -3257,9 +3466,11 @@
     txCategorySelect.innerHTML = cats
       .map((c) => `<option value="${esc(c)}" ${c === selectedCat ? 'selected' : ''}>${esc(c)}</option>`)
       .join('');
-    txWalletSelect.innerHTML = userData.wallets
-      .map((w) => `<option value="${esc(w.name)}" ${w.name === selectedWallet ? 'selected' : ''}>${esc(w.name)} (${formatVND(w.balance)})</option>`)
-      .join('');
+    txWalletSelect.innerHTML = userData.wallets.length
+      ? userData.wallets
+          .map((w) => `<option value="${esc(w.name)}" ${w.name === selectedWallet ? 'selected' : ''}>${esc(w.name)} (${formatVND(w.balance)})</option>`)
+          .join('')
+      : '<option value="Chưa gán ví">Chưa có ví (ghi nhận chung)</option>';
     renderTxCustomCategoryChips();
     syncTxCustomCategoryUI(false);
   }
@@ -3827,7 +4038,18 @@
 
   render();
 
-  if (urlParams.get('action') === 'add-tx') {
+  const initialAction = urlParams.get('action');
+  if (initialAction === 'add-tx') {
     openTxModal(null);
+  } else if (initialAction === 'add-wallet') {
+    const f = document.getElementById('addWalletForm');
+    if (f) f.style.display = 'block';
+    const inp = document.getElementById('newWalletName');
+    if (inp) inp.focus();
+  } else if (initialAction === 'add-goal') {
+    const f = document.getElementById('addGoalForm');
+    if (f) f.style.display = 'block';
+    const inp = document.getElementById('newGoalName');
+    if (inp) inp.focus();
   }
 })();

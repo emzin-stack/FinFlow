@@ -153,34 +153,42 @@
 
     // Sync latest month in sparkline with live December numbers
     const sparkHistory = history.map((item, idx) =>
-      idx === history.length - 1 ? { ...item, income: decIncome || item.income, expense: decExpense || item.expense } : item
+      idx === history.length - 1 ? { ...item, income: decIncome, expense: decExpense } : item
     );
 
-    const totalAvgIncome = userData.incomeSources.reduce((s, i) => s + Number(i.monthlyAvg || 0), 0) || 1;
+    const hasFinancialData =
+      userData.wallets.length > 0 ||
+      userData.transactions.length > 0 ||
+      userData.incomeSources.length > 0;
+
+    const totalAvgIncome = userData.incomeSources.reduce((s, i) => s + Number(i.monthlyAvg || 0), 0);
     const stableAvg = userData.incomeSources
       .filter((i) => i.type === 'stable')
       .reduce((s, i) => s + Number(i.monthlyAvg || 0), 0);
-    const stableSharePct = Math.round((stableAvg / totalAvgIncome) * 100);
-    const variableSharePct = 100 - stableSharePct;
+    const stableSharePct = totalAvgIncome > 0 ? Math.round((stableAvg / totalAvgIncome) * 100) : 0;
+    const variableSharePct = totalAvgIncome > 0 ? 100 - stableSharePct : 0;
 
     const decExpenseByCat = {};
     decTx.filter((t) => t.type === 'expense').forEach((t) => {
       decExpenseByCat[t.category] = (decExpenseByCat[t.category] || 0) + Number(t.amount || 0);
     });
     const budgetOk = userData.budgets.filter((b) => (decExpenseByCat[b.category] || 0) <= b.limit).length;
-    const bufferMonths = decExpense > 0 ? totalBalance / decExpense : 3;
-    const healthScore = Math.max(
-      20,
-      Math.min(
-        98,
-        Math.min(35, Math.round(savingsRate * 0.78)) +
-          Math.round(stableSharePct * 0.25) +
-          Math.min(25, Math.round(bufferMonths * 7.5)) +
-          (userData.budgets.length > 0 ? Math.round((budgetOk / userData.budgets.length) * 15) : 12)
-      )
-    );
+    const bufferMonths = decExpense > 0 ? totalBalance / decExpense : totalBalance > 0 ? 3 : 0;
+    const healthScore = hasFinancialData
+      ? Math.max(
+          0,
+          Math.min(
+            98,
+            Math.min(35, Math.round(savingsRate * 0.78)) +
+              Math.round(stableSharePct * 0.25) +
+              Math.min(25, Math.round(bufferMonths * 7.5)) +
+              (userData.budgets.length > 0 ? Math.round((budgetOk / userData.budgets.length) * 15) : 12)
+          )
+        )
+      : 0;
 
     return {
+      hasFinancialData,
       totalBalance,
       decIncome,
       decExpense,
@@ -210,6 +218,19 @@
   }
 
   function renderSparklineSVG(history) {
+    const hasAnyValue = Array.isArray(history) && history.some((h) => Number(h.income) > 0 || Number(h.expense) > 0);
+    if (!hasAnyValue) {
+      return `
+        <div class="dash-empty-state dash-empty-state--compact">
+          <div class="dash-empty-title">Chưa có dữ liệu dòng tiền</div>
+          <p class="dash-empty-desc">Thêm giao dịch thu nhập hoặc chi tiêu đầu tiên để biểu đồ 6 tháng tự động hiển thị.</p>
+          <div class="dash-empty-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-home-open-tx>+ Thêm giao dịch đầu tiên</button>
+          </div>
+        </div>
+      `;
+    }
+
     const W = 520;
     const H = 128;
     const padX = 24;
@@ -296,9 +317,13 @@
     const hour = new Date().getHours();
     const greetPrefix = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
     document.getElementById('homeGreeting').innerHTML = `${greetPrefix},<br /><span class="hero-title-accent">${esc(currentUser.name)}</span>`;
-    document.getElementById('homeSummaryText').innerHTML = `
+    document.getElementById('homeSummaryText').innerHTML = m.hasFinancialData
+      ? `
       Dòng tiền ròng tháng này đạt <strong style="color:${m.netFlow >= 0 ? 'var(--ink-green)' : 'var(--ink-rose)'};">${m.netFlow >= 0 ? '+' : ''}${Auth.formatVND(m.netFlow)}</strong>
       với tỷ lệ tiết kiệm <strong>${m.savingsRate}%</strong> — mọi con số quan trọng đã sẵn sàng ngay trước mắt bạn.
+    `
+      : `
+      Chào mừng bạn đến với FinFlow! Tài khoản của bạn đang hoàn toàn mới — hãy <strong>thêm ví đầu tiên</strong> hoặc <strong>ghi giao dịch</strong> để bắt đầu theo dõi dòng tiền thực tế.
     `;
 
     // 2. Signature Floating FinFlow Member / Wealth Card
@@ -331,7 +356,7 @@
             <span class="ff-card-runway-icon" aria-hidden="true">${ICONS.shield}</span>
             <div>
               <span>Quỹ dự phòng</span>
-              <strong>~${m.bufferMonths.toFixed(1)} tháng</strong>
+              <strong>${m.bufferMonths > 0 ? `~${m.bufferMonths.toFixed(1)} tháng` : 'Chưa có'}</strong>
             </div>
           </div>
         </div>
@@ -450,7 +475,29 @@
       `;
     } else {
       const goals = userData.goals || [];
-      const topGoal = goals[0] || { name: 'Quỹ tiết kiệm cá nhân', saved: 0, target: 10000000 };
+      if (goals.length === 0) {
+        focusTileEl.innerHTML = `
+          <div class="bento-head">
+            <div class="bento-head-left">
+              <span class="bento-icon bento-icon--mint" aria-hidden="true">${ICONS.target}</span>
+              <div>
+                <h2 class="bento-title">Mục tiêu trọng tâm</h2>
+                <p class="bento-sub">Tiến độ tích lũy đang theo đuổi</p>
+              </div>
+            </div>
+            <a href="dashboard.html?tab=budgets" class="bento-link">Chi tiết →</a>
+          </div>
+          <div class="dash-empty-state dash-empty-state--compact">
+            <span class="dash-empty-icon" aria-hidden="true">${ICONS.target}</span>
+            <div class="dash-empty-title">Chưa có mục tiêu tài chính</div>
+            <p class="dash-empty-desc">Đặt mục tiêu tiết kiệm đầu tiên để theo dõi tiến độ tích lũy mỗi tháng.</p>
+            <div class="dash-empty-actions">
+              <a href="dashboard.html?tab=budgets&action=add-goal" class="btn btn-primary btn-sm">+ Thêm mục tiêu đầu tiên</a>
+            </div>
+          </div>
+        `;
+      } else {
+      const topGoal = goals[0];
       const topPct = Math.min(100, Math.round((topGoal.saved / (topGoal.target || 1)) * 100));
       const r = 48;
       const circ = 2 * Math.PI * r;
@@ -515,6 +562,7 @@
             : ''
         }
       `;
+      }
     }
 
     // 5. Bento Tile 3 (5 cols): Wallets & Balance Allocation
@@ -554,7 +602,17 @@
         <a href="dashboard.html?tab=wallets" class="bento-link">Quản lý →</a>
       </div>
       <div class="bento-wallet-list">
-        ${walletsHTML || '<p class="text-muted" style="font-size:0.86rem;">Chưa có ví nào được thiết lập.</p>'}
+        ${
+          walletsHTML ||
+          `<div class="dash-empty-state dash-empty-state--compact">
+            <span class="dash-empty-icon" aria-hidden="true">${ICONS.wallet}</span>
+            <div class="dash-empty-title">Chưa có ví nào</div>
+            <p class="dash-empty-desc">Thêm tài khoản ngân hàng, ví điện tử hoặc tiền mặt để theo dõi số dư.</p>
+            <div class="dash-empty-actions">
+              <a href="dashboard.html?tab=wallets&action=add-wallet" class="btn btn-primary btn-sm">+ Thêm ví đầu tiên</a>
+            </div>
+          </div>`
+        }
       </div>
     `;
 
@@ -587,7 +645,14 @@
             `;
           })
           .join('')
-      : `<div class="bento-empty">Chưa có giao dịch nào. Hãy bấm <strong>Ghi giao dịch mới</strong> để bắt đầu!</div>`;
+      : `<div class="dash-empty-state dash-empty-state--compact">
+          <span class="dash-empty-icon" aria-hidden="true">${ICONS.activity}</span>
+          <div class="dash-empty-title">Chưa có giao dịch nào</div>
+          <p class="dash-empty-desc">Mọi khoản thu chi mới ghi nhận sẽ xuất hiện tại đây.</p>
+          <div class="dash-empty-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-home-open-tx>+ Thêm giao dịch đầu tiên</button>
+          </div>
+        </div>`;
 
     activityTileEl.innerHTML = `
       <div class="bento-head">
@@ -595,13 +660,17 @@
           <span class="bento-icon bento-icon--cyan" aria-hidden="true">${ICONS.activity}</span>
           <div>
             <h2 class="bento-title">Hoạt động gần đây</h2>
-            <p class="bento-sub">5 biến động tài chính mới nhất</p>
+            <p class="bento-sub">${recent.length ? '5 biến động tài chính mới nhất' : 'Chưa có biến động nào'}</p>
           </div>
         </div>
         <a href="dashboard.html?tab=transactions" class="bento-link">Xem tất cả giao dịch →</a>
       </div>
       <div class="bento-feed-list">${feedHTML}</div>
     `;
+
+    document.querySelectorAll('[data-home-open-tx]').forEach((btn) => {
+      btn.addEventListener('click', openTxModal);
+    });
 
     // 7. Bottom Plan & Free Limits Dock (calmly placed at the VERY BOTTOM right above Footer)
     if (isPrem) {
@@ -724,9 +793,11 @@
         : [...uniqueCI([...BASE_EXPENSE_CATEGORIES, ...custom.expense]), 'Khác'];
 
     txCategory.innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    txWallet.innerHTML = userData.wallets
-      .map((w) => `<option value="${esc(w.name)}">${esc(w.name)} (${Auth.formatVND(w.balance)})</option>`)
-      .join('');
+    txWallet.innerHTML = userData.wallets.length
+      ? userData.wallets
+          .map((w) => `<option value="${esc(w.name)}">${esc(w.name)} (${Auth.formatVND(w.balance)})</option>`)
+          .join('')
+      : '<option value="Chưa gán ví">Chưa có ví (ghi nhận chung)</option>';
     renderCustomChips();
     syncCustomUI(false);
   }

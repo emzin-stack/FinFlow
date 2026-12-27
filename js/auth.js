@@ -302,7 +302,7 @@
       projects: [
         { id: 'p1', name: 'Thiết kế hệ thống Design System', client: 'NexTech Solutions', contractValue: 28000000, cost: 3200000, status: 'Đang thực hiện' },
         { id: 'p2', name: 'App đặt đồ uống & Loyalty', client: 'Sora Coffee Roasters', contractValue: 23000000, cost: 2800000, status: 'Đang thực hiện' },
-        { id: 'p3', name: 'Dashboard theo dõi đơn hàng', client: 'Kido Logistics', contractValue: 18500000, cost: 2100000, status: 'Đã bàn giao' }
+        { id: 'p3', name: 'Dashboard theo dõi đơn hàng', client: 'Kido Logistics', contractValue: 18500000, cost: 2100000, status: 'Hoàn tất' }
       ],
       invoices: [
         { id: 'INV-2026-014', client: 'NexTech Solutions', title: 'Retainer thiết kế T12', amount: 14000000, dueDate: '2026-12-05', status: 'paid', remindedAt: '' },
@@ -311,6 +311,38 @@
         { id: 'INV-2026-017', client: 'VinaCraft Studio', title: 'Bổ sung màn hình Checkout', amount: 4500000, dueDate: '2026-12-22', status: 'overdue', remindedAt: '' }
       ]
     };
+  }
+
+  function createEmptyMonthlyHistory() {
+    return Array.from({ length: 12 }, (_, idx) => ({
+      month: `T${idx + 1}`,
+      income: 0,
+      expense: 0
+    }));
+  }
+
+  function createEmptyUserData() {
+    const emptyMonths = createEmptyMonthlyHistory();
+    return {
+      wallets: [],
+      incomeSources: [],
+      budgets: [],
+      goals: [],
+      transactions: [],
+      monthlyHistory: emptyMonths,
+      monthlyHistoryByYear: {
+        2026: emptyMonths
+      },
+      safetyFloor: 0,
+      clients: [],
+      projects: [],
+      invoices: []
+    };
+  }
+
+  function isDemoEmail(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    return clean === FREE_DEMO_EMAIL || clean === PREMIUM_DEMO_EMAIL;
   }
 
   function resetFreeDemoAccount() {
@@ -345,23 +377,20 @@
       }
     });
 
-    // Backfill profile fields on existing saved users without overwriting user edits
+    // Backfill profile fields on demo accounts only (leave newly registered blank profiles clean)
     users.forEach((u) => {
       const seedMatch = DEFAULT_USERS.find((s) => s.email === u.email);
+      if (!seedMatch) return;
       if (u.age === undefined || u.age === null || u.age === '') {
-        u.age = seedMatch ? seedMatch.age : 24;
+        u.age = seedMatch.age;
         changed = true;
       }
       if (!u.gender) {
-        u.gender = seedMatch ? seedMatch.gender : 'Khác';
+        u.gender = seedMatch.gender;
         changed = true;
       }
       if (!u.occupation) {
-        u.occupation = seedMatch
-          ? seedMatch.occupation
-          : u.incomeType === 'variable'
-            ? 'Freelancer / Tự do'
-            : 'Nhân viên văn phòng';
+        u.occupation = seedMatch.occupation;
         changed = true;
       }
     });
@@ -452,10 +481,10 @@
       email: cleanEmail,
       password,
       name: name.trim(),
-      age: 24,
-      gender: 'Khác',
-      occupation: incomeType === 'variable' ? 'Freelancer / Tự do' : 'Nhân viên văn phòng',
-      roleLabel: incomeType === 'variable' ? 'Freelancer / Tự do (Đa nguồn thu biến động)' : 'Nhân viên văn phòng (Thu nhập cố định)',
+      age: '',
+      gender: '',
+      occupation: '',
+      roleLabel: incomeType === 'variable' ? 'Thu nhập biến động / nhiều nguồn thu' : 'Thu nhập cố định / định kỳ hằng tháng',
       incomeType: incomeType || 'stable',
       plan: 'free',
       trialDaysLeft: 7,
@@ -464,13 +493,8 @@
     users.push(newUser);
     saveUsers(users);
 
-    const starter = incomeType === 'variable' ? createPremiumSampleData() : createFreeSampleData();
-    if (incomeType === 'variable') {
-      starter.wallets = starter.wallets.slice(0, 2);
-      starter.incomeSources = starter.incomeSources.slice(0, 2);
-      starter.budgets = starter.budgets.slice(0, 2);
-    }
-    localStorage.setItem(DATA_PREFIX + cleanEmail, JSON.stringify(starter));
+    // Newly registered accounts start 100% blank under their own email-scoped storage key
+    localStorage.setItem(DATA_PREFIX + cleanEmail, JSON.stringify(createEmptyUserData()));
     localStorage.setItem(SESSION_KEY, cleanEmail);
     return { ok: true, user: newUser };
   }
@@ -571,14 +595,14 @@
       users[idx].orderCode = info.orderCode || '';
       if (email === FREE_DEMO_EMAIL) {
         users[idx].tempUpgraded = true;
-      }
-      const currentData = getUserData(email);
-      if (currentData && (!currentData.projects || currentData.projects.length === 0)) {
-        const premSample = createPremiumSampleData();
-        currentData.clients = premSample.clients;
-        currentData.projects = premSample.projects;
-        currentData.invoices = premSample.invoices;
-        saveUserData(email, currentData);
+        const currentData = getUserData(email);
+        if (currentData && (!currentData.projects || currentData.projects.length === 0)) {
+          const premSample = createPremiumSampleData();
+          currentData.clients = premSample.clients;
+          currentData.projects = premSample.projects;
+          currentData.invoices = premSample.invoices;
+          saveUserData(email, currentData);
+        }
       }
     } else {
       delete users[idx].activatedAt;
@@ -593,6 +617,7 @@
 
   function normalizeData(data) {
     const d = data || {};
+    let migrated = false;
     d.wallets = Array.isArray(d.wallets) ? d.wallets : [];
     d.incomeSources = Array.isArray(d.incomeSources) ? d.incomeSources : [];
     d.budgets = Array.isArray(d.budgets) ? d.budgets : [];
@@ -600,51 +625,79 @@
     d.transactions = Array.isArray(d.transactions) ? d.transactions : [];
     d.monthlyHistory = Array.isArray(d.monthlyHistory) && d.monthlyHistory.length === 12
       ? d.monthlyHistory
-      : createFreeSampleData().monthlyHistory;
+      : createEmptyMonthlyHistory();
+    const hasHistoryValues = d.monthlyHistory.some((h) => Number(h.income) > 0 || Number(h.expense) > 0);
     if (!d.monthlyHistoryByYear || typeof d.monthlyHistoryByYear !== 'object') {
-      d.monthlyHistoryByYear = {
-        2025: d.monthlyHistory.map((h, i) => ({
-          month: h.month,
-          income: Math.round((h.income || 0) * (0.84 + ((i % 3) * 0.03))),
-          expense: Math.round((h.expense || 0) * (0.91 + ((i % 2) * 0.03)))
-        }))
-      };
+      d.monthlyHistoryByYear = hasHistoryValues
+        ? {
+            2025: d.monthlyHistory.map((h, i) => ({
+              month: h.month,
+              income: Math.round((h.income || 0) * (0.84 + ((i % 3) * 0.03))),
+              expense: Math.round((h.expense || 0) * (0.91 + ((i % 2) * 0.03)))
+            }))
+          }
+        : {};
     }
     d.monthlyHistoryByYear['2026'] = d.monthlyHistory;
-    d.safetyFloor = Number(d.safetyFloor) || 5000000;
+    d.safetyFloor = Number.isFinite(Number(d.safetyFloor)) ? Math.max(0, Number(d.safetyFloor)) : 0;
     d.clients = Array.isArray(d.clients) ? d.clients : [];
     d.projects = Array.isArray(d.projects) ? d.projects : [];
+    d.projects.forEach((p) => {
+      if (p && p.status === 'Đã bàn giao') {
+        p.status = 'Hoàn tất';
+        migrated = true;
+      }
+    });
     d.invoices = Array.isArray(d.invoices) ? d.invoices : [];
     d.incomeSources.forEach((inc) => {
       if (!Array.isArray(inc.monthlyBreakdown) || inc.monthlyBreakdown.length !== 6) {
-        const avg = Number(inc.monthlyAvg) || 3000000;
+        const avg = Number(inc.monthlyAvg) || 0;
         const v = (Number(inc.volatility) || 15) / 100;
         inc.monthlyBreakdown = [0.92, 1.08, 0.86, 1.12, 0.96, 1.04].map((f) =>
           Math.round(avg * (1 + (f - 1) * Math.max(0.4, v * 2)))
         );
       }
     });
+    d.__migrated = migrated;
     return d;
   }
 
   function getUserData(email) {
     ensureSeeded();
-    const key = DATA_PREFIX + email;
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const key = DATA_PREFIX + cleanEmail;
     const raw = localStorage.getItem(key);
     if (!raw) {
-      const fallback = email === 'partner@finflow.vn' ? createPremiumSampleData() : createFreeSampleData();
+      const fallback =
+        cleanEmail === PREMIUM_DEMO_EMAIL
+          ? createPremiumSampleData()
+          : cleanEmail === FREE_DEMO_EMAIL
+          ? createFreeSampleData()
+          : createEmptyUserData();
       localStorage.setItem(key, JSON.stringify(fallback));
       return fallback;
     }
     try {
-      return normalizeData(JSON.parse(raw));
+      const normalized = normalizeData(JSON.parse(raw));
+      if (normalized.__migrated) {
+        delete normalized.__migrated;
+        localStorage.setItem(key, JSON.stringify(normalized));
+      } else {
+        delete normalized.__migrated;
+      }
+      return normalized;
     } catch (_) {
-      return createFreeSampleData();
+      return isDemoEmail(cleanEmail)
+        ? cleanEmail === PREMIUM_DEMO_EMAIL
+          ? createPremiumSampleData()
+          : createFreeSampleData()
+        : createEmptyUserData();
     }
   }
 
   function saveUserData(email, data) {
-    localStorage.setItem(DATA_PREFIX + email, JSON.stringify(data));
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    localStorage.setItem(DATA_PREFIX + cleanEmail, JSON.stringify(data));
   }
 
   function formatVND(amount) {
